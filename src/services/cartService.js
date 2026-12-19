@@ -35,8 +35,9 @@ export const clearCart = async () => {
   return response.data;
 };
 
-export const checkoutCart = async (addressId) => {
+export const checkoutCart = async (storeId, addressId) => {
   const response = await apiClient.post("/cart/checkout", {
+    storeId,
     addressId,
   });
 

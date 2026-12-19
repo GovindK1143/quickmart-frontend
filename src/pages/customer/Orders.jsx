@@ -588,6 +588,9 @@ function Orders() {
 
                             <span>
                               {item.quantity} × {formatCurrency(item.unitPrice)}
+                              {item.gstRateSnapshot != null
+                                ? ` · GST ${Number(item.gstRateSnapshot)}%`
+                                : ""}
                             </span>
                           </div>
 
@@ -597,6 +600,36 @@ function Orders() {
                         </div>
                       ))}
                     </div>
+
+                    {(order.totalTaxableAmount != null ||
+                      order.totalTaxAmount != null) && (
+                      <section
+                        className="qm-order-tax-summary"
+                        aria-label={`GST summary for order ${order.orderId}`}
+                      >
+                        <h3>GST Summary</h3>
+                        <div>
+                          <span>Taxable value</span>
+                          <strong>{formatCurrency(order.totalTaxableAmount)}</strong>
+                        </div>
+                        <div>
+                          <span>CGST</span>
+                          <strong>{formatCurrency(order.cgstAmount)}</strong>
+                        </div>
+                        <div>
+                          <span>SGST</span>
+                          <strong>{formatCurrency(order.sgstAmount)}</strong>
+                        </div>
+                        <div>
+                          <span>IGST</span>
+                          <strong>{formatCurrency(order.igstAmount)}</strong>
+                        </div>
+                        <div className="qm-order-tax-total">
+                          <span>Total GST</span>
+                          <strong>{formatCurrency(order.totalTaxAmount)}</strong>
+                        </div>
+                      </section>
+                    )}
 
                     <section
                       className="qm-order-delivery"

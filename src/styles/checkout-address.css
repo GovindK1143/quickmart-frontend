@@ -253,3 +253,175 @@
     padding: 13px;
   }
 }
+
+/* QuickMart Phase 2 — Checkout payment selection */
+
+.checkout-payment-card {
+  margin: 24px 0;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #dbe2ea;
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(9, 49, 141, 0.04);
+}
+
+.checkout-payment-heading h2 {
+  margin: 5px 0 7px;
+  color: #09318d;
+  font-size: 1.25rem;
+}
+
+.checkout-payment-heading > p:last-child {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.88rem;
+}
+
+.checkout-payment-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.checkout-payment-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #dbe2ea;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #09318d;
+  cursor: pointer;
+  transition: 160ms ease;
+}
+
+.checkout-payment-option:hover {
+  border-color: #e91e8c;
+  background: #fff8fc;
+}
+
+.checkout-payment-option.selected {
+  border-color: #e91e8c;
+  background: #fff5fa;
+  box-shadow: inset 0 0 0 1px #e91e8c;
+}
+
+.checkout-payment-option input {
+  width: 17px;
+  height: 17px;
+  accent-color: #e91e8c;
+  flex-shrink: 0;
+}
+
+.checkout-payment-option-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.checkout-payment-option-content strong {
+  color: #14264b;
+  font-size: 0.9rem;
+}
+
+.checkout-payment-option-content small {
+  color: #64748b;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.checkout-payment-selected-icon {
+  color: #16a34a;
+  flex-shrink: 0;
+}
+
+.checkout-payment-demo-note {
+  margin: 15px 0 0;
+  padding: 11px 13px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.checkout-address-option.selected {
+  background: #f0f5ff;
+  border-color: #09318d;
+  box-shadow: inset 0 0 0 1px #09318d;
+}
+
+.checkout-address-option input[type="radio"] {
+  accent-color: #09318d;
+}
+
+.checkout-address-label {
+  color: #09318d;
+}
+
+.checkout-default-badge {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.checkout-selected-badge {
+  color: #09318d;
+  background: #e8efff;
+}
+
+.checkout-manage-address-link {
+  border-color: #c5d3f0;
+  color: #09318d;
+  background: #f5f8ff;
+}
+
+.checkout-manage-address-link:hover {
+  background: #eaf0ff;
+  border-color: #09318d;
+}
+
+@media (max-width: 640px) {
+  .checkout-payment-card {
+    padding: 15px;
+  }
+
+  .checkout-payment-options {
+    grid-template-columns: 1fr;
+  }
+}
+/* Successful order confirmation */
+
+.checkout-page .cart-empty[role="status"] {
+  max-width: 650px;
+  margin: 35px auto;
+  padding: 42px 25px;
+  border: 1px solid #dbe2ea;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(9, 49, 141, 0.08);
+}
+
+.checkout-page .cart-empty[role="status"] .empty-cart-icon {
+  display: grid;
+  place-items: center;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.checkout-page .cart-empty[role="status"] h2 {
+  color: #09318d;
+  margin-top: 20px;
+}
+
+.checkout-page .cart-empty[role="status"] p {
+  color: #64748b;
+  line-height: 1.6;
+}

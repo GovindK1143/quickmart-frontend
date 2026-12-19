@@ -293,13 +293,22 @@ export function CartProvider({ children }) {
     }
   };
 
-  const placeOrder = async (addressId) => {
+  const placeOrder = async (storeId, addressId) => {
     setError("");
 
     // Only customer accounts can place orders.
     if (user?.role !== "CUSTOMER") {
       const requestError = new Error(
         "Please log in with a customer account to place an order.",
+      );
+
+      setError(requestError.message);
+      throw requestError;
+    }
+
+    if (!Number.isInteger(Number(storeId)) || Number(storeId) <= 0) {
+      const requestError = new Error(
+        "Please select a valid QuickMart store before placing the order.",
       );
 
       setError(requestError.message);
@@ -318,7 +327,10 @@ export function CartProvider({ children }) {
 
     try {
       // Submit the existing server-side cart with the selected address.
-      const orderResponse = await checkoutCart(Number(addressId));
+      const orderResponse = await checkoutCart(
+        Number(storeId),
+        Number(addressId),
+      );
 
       const paymentStatus = String(
         orderResponse?.paymentStatus ?? "PENDING",

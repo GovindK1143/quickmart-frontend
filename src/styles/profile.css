@@ -1579,3 +1579,63 @@
     padding: 12px;
   }
 }
+
+/* Delivery map pin selector */
+.qm-profile-location-picker {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  padding: 17px;
+  border: 1px solid #e2ebe3;
+  border-radius: 13px;
+  background: #fbfdfb;
+}
+.qm-profile-location-picker-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: #287746;
+}
+.qm-profile-location-picker-heading strong {
+  display: block;
+  color: #304737;
+  font-size: 13px;
+}
+.qm-profile-location-picker-heading p {
+  margin: 5px 0 0;
+  color: #78857b;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.qm-profile-location-map {
+  width: 100%;
+  height: 330px;
+  border: 1px solid #dce6dd;
+  border-radius: 10px;
+  overflow: hidden;
+  z-index: 0;
+}
+.qm-profile-coordinate-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 13px;
+}
+.qm-profile-coordinate-grid input {
+  background: #f5f8f5;
+  color: #66746a;
+}
+.qm-profile-location-warning {
+  margin: 9px 0 0;
+  color: #a15c16;
+  font-size: 11px;
+}
+@media (max-width: 640px) {
+  .qm-profile-location-map {
+    height: 270px;
+  }
+  .qm-profile-coordinate-grid {
+    grid-template-columns: 1fr;
+  }
+}

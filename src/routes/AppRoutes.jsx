@@ -16,6 +16,7 @@ import Orders from "../pages/customer/Orders";
 import Profile from "../pages/customer/Profile";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import { useAuth } from "../context/useAuth";
+import CategoryProducts from "../pages/customer/CategoryProducts";
 
 function NotFound() {
   return (
@@ -84,6 +85,7 @@ function AppRoutes() {
         </Route>
 
         <Route path="*" element={<NotFound />} />
+        <Route path="/category/:categorySlug" element={<CategoryProducts />} />
       </Routes>
 
       {/* Existing login/register modal routing */}

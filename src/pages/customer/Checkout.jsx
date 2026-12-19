@@ -7,12 +7,17 @@ import {
   Truck,
   CheckCircle2,
   MapPin,
+  Smartphone,
+  CreditCard,
+  Landmark,
+  Wallet,
 } from "lucide-react";
 
 import { useCart } from "../../context/useCart";
 import QuickMartHeader from "../../components/layout/QuickMartHeader";
 import { getMyAddresses } from "../../services/userService";
 import "../../styles/checkout-address.css";
+import { useStoreLocation } from "../../context/StoreLocationContext";
 
 function getCheckoutError(error) {
   return (
@@ -39,11 +44,18 @@ function formatAddress(address) {
 function Checkout() {
   const { cart, loading, placeOrder } = useCart();
 
+  const {
+    selectedStoreId,
+    hasSelectedStore,
+    loading: storesLoading,
+  } = useStoreLocation();
+
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [addressesLoading, setAddressesLoading] = useState(true);
   const [addressLoadError, setAddressLoadError] = useState("");
   const [addressRetry, setAddressRetry] = useState(0);
   const [selectedAddressId, setSelectedAddressId] = useState("");
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("UPI");
 
   const [placingOrder, setPlacingOrder] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
@@ -133,11 +145,24 @@ function Checkout() {
       return;
     }
 
+    if (
+      storesLoading ||
+      !hasSelectedStore ||
+      !Number.isInteger(Number(selectedStoreId)) ||
+      Number(selectedStoreId) <= 0
+    ) {
+      setCheckoutError("Please select an available QuickMart store.");
+      return;
+    }
+
     setPlacingOrder(true);
     setOrderResult(null);
 
     try {
-      const response = await placeOrder(Number(selectedAddress.id));
+      const response = await placeOrder(
+        Number(selectedStoreId),
+        Number(selectedAddress.id),
+      );
 
       setOrderResult(response);
 
@@ -371,6 +396,79 @@ function Checkout() {
                 )}
               </section>
 
+              <section className="checkout-payment-card">
+                <div className="checkout-payment-heading">
+                  <p className="section-eyebrow">PAYMENT</p>
+                  <h2>Select Payment Method</h2>
+                  <p>Choose your preferred payment option.</p>
+                </div>
+
+                <div className="checkout-payment-options">
+                  {[
+                    {
+                      id: "UPI",
+                      title: "UPI",
+                      description: "Google Pay, PhonePe, Paytm",
+                      Icon: Smartphone,
+                    },
+                    {
+                      id: "CARD",
+                      title: "Credit / Debit Card",
+                      description: "Visa, Mastercard and RuPay",
+                      Icon: CreditCard,
+                    },
+                    {
+                      id: "NET_BANKING",
+                      title: "Net Banking",
+                      description: "Pay through your bank",
+                      Icon: Landmark,
+                    },
+                    {
+                      id: "WALLET",
+                      title: "Wallet",
+                      description: "Supported digital wallets",
+                      Icon: Wallet,
+                    },
+                  ].map(({ id, title, description, Icon }) => (
+                    <label
+                      key={id}
+                      className={`checkout-payment-option ${
+                        selectedPaymentMethod === id ? "selected" : ""
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value={id}
+                        checked={selectedPaymentMethod === id}
+                        disabled={placingOrder || paymentPending}
+                        onChange={() => setSelectedPaymentMethod(id)}
+                      />
+
+                      <Icon size={22} />
+
+                      <span className="checkout-payment-option-content">
+                        <strong>{title}</strong>
+                        <small>{description}</small>
+                      </span>
+
+                      {selectedPaymentMethod === id && (
+                        <CheckCircle2
+                          className="checkout-payment-selected-icon"
+                          size={19}
+                        />
+                      )}
+                    </label>
+                  ))}
+                </div>
+
+                <p className="checkout-payment-demo-note">
+                  Payment is currently simulated by QuickMart. The selected
+                  method is for display only; no real UPI, card or wallet
+                  transaction will be initiated.
+                </p>
+              </section>
+
               <div className="checkout-info-grid">
                 <div>
                   <Truck size={21} />
@@ -408,6 +506,11 @@ function Checkout() {
               <div className="checkout-summary-row">
                 <span>Delivery</span>
                 <strong className="free-delivery">FREE</strong>
+              </div>
+
+              <div className="checkout-summary-row">
+                <span>Payment Method</span>
+                <strong>{selectedPaymentMethod.replace("_", " ")}</strong>
               </div>
 
               <div className="checkout-summary-total">

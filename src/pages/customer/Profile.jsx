@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -55,6 +57,8 @@ const EMPTY_ADDRESS = {
   state: "",
   pincode: "",
   landmark: "",
+  latitude: null,
+  longitude: null,
 };
 
 function mapAddressFromApi(address) {
@@ -69,6 +73,8 @@ function mapAddressFromApi(address) {
     state: address.state,
     pincode: address.pincode,
     landmark: address.landmark || "",
+    latitude: address.latitude ?? null,
+    longitude: address.longitude ?? null,
     isDefault: Boolean(address.defaultAddress),
   };
 }
@@ -84,7 +90,137 @@ function mapAddressToApi(address) {
     state: address.state.trim(),
     pincode: address.pincode.trim(),
     landmark: address.landmark.trim() || null,
+    latitude: Number(address.latitude),
+    longitude: Number(address.longitude),
   };
+}
+
+function DeliveryLocationPicker({ latitude, longitude, onChange }) {
+  const mapElementRef = useRef(null);
+  const mapRef = useRef(null);
+  const markerRef = useRef(null);
+  const onChangeRef = useRef(onChange);
+  const selected =
+    Number.isFinite(Number(latitude)) &&
+    Number.isFinite(Number(longitude)) &&
+    latitude !== null &&
+    longitude !== null &&
+    latitude !== "" &&
+    longitude !== "";
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  useEffect(() => {
+    if (!mapElementRef.current || mapRef.current) return undefined;
+
+    const initialCenter = selected
+      ? [Number(latitude), Number(longitude)]
+      : [17.8, 81.0];
+    const map = L.map(mapElementRef.current, { scrollWheelZoom: true }).setView(
+      initialCenter,
+      selected ? 16 : 6,
+    );
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+
+    const setPoint = (latlng) => {
+      const next = {
+        latitude: Number(latlng.lat.toFixed(7)),
+        longitude: Number(latlng.lng.toFixed(7)),
+      };
+      if (!markerRef.current) {
+        markerRef.current = L.marker(latlng, { draggable: true }).addTo(map);
+        markerRef.current.on("dragend", (event) =>
+          setPoint(event.target.getLatLng()),
+        );
+      } else {
+        markerRef.current.setLatLng(latlng);
+      }
+      onChangeRef.current(next);
+    };
+    map.on("click", (event) => setPoint(event.latlng));
+    if (selected) {
+      markerRef.current = L.marker(initialCenter, { draggable: true }).addTo(
+        map,
+      );
+      markerRef.current.on("dragend", (event) =>
+        setPoint(event.target.getLatLng()),
+      );
+    }
+    mapRef.current = map;
+    map.whenReady(() => map.invalidateSize());
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+      markerRef.current = null;
+    };
+  }, [latitude, longitude, selected]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !selected) return;
+    const point = [Number(latitude), Number(longitude)];
+    if (!markerRef.current)
+      markerRef.current = L.marker(point, { draggable: true }).addTo(map);
+    markerRef.current.setLatLng(point);
+    map.setView(point, Math.max(map.getZoom(), 15));
+  }, [latitude, longitude, selected]);
+
+  return (
+    <section className="qm-profile-location-picker">
+      <div className="qm-profile-location-picker-heading">
+        <div>
+          <strong>Pin your delivery location *</strong>
+          <p>
+            Click the map at your exact delivery entrance, or drag the pin to
+            adjust it. Browser GPS is not used.
+          </p>
+        </div>
+        <MapPinned size={20} />
+      </div>
+      <div
+        ref={mapElementRef}
+        className="qm-profile-location-map"
+        role="application"
+        aria-label="Select delivery location on map"
+      />
+      <div className="qm-profile-coordinate-grid">
+        <label className="qm-profile-field">
+          <span>Latitude</span>
+          <input
+            readOnly
+            value={
+              selected
+                ? Number(latitude).toFixed(7)
+                : "Select a point on the map"
+            }
+          />
+        </label>
+        <label className="qm-profile-field">
+          <span>Longitude</span>
+          <input
+            readOnly
+            value={
+              selected
+                ? Number(longitude).toFixed(7)
+                : "Select a point on the map"
+            }
+          />
+        </label>
+      </div>
+      {!selected && (
+        <p className="qm-profile-location-warning">
+          Select a point on the map before saving this delivery address.
+        </p>
+      )}
+    </section>
+  );
 }
 
 function Profile() {
@@ -329,6 +465,18 @@ function Profile() {
     event.preventDefault();
     setAddressNotice("");
 
+    if (
+      !Number.isFinite(Number(addressForm.latitude)) ||
+      !Number.isFinite(Number(addressForm.longitude)) ||
+      addressForm.latitude === null ||
+      addressForm.longitude === null
+    ) {
+      setAddressNotice(
+        "Please select your exact delivery location on the map.",
+      );
+      return;
+    }
+
     const payload = mapAddressToApi(addressForm);
     const isEditing = editingAddressId !== null;
 
@@ -473,6 +621,8 @@ function Profile() {
       state: address.state,
       pincode: address.pincode,
       landmark: address.landmark || "",
+      latitude: address.latitude ?? null,
+      longitude: address.longitude ?? null,
     });
 
     setAddressNotice("");
@@ -1172,6 +1322,13 @@ function Profile() {
                 />
               </label>
             </div>
+            <DeliveryLocationPicker
+              latitude={addressForm.latitude}
+              longitude={addressForm.longitude}
+              onChange={(coordinates) =>
+                setAddressForm((current) => ({ ...current, ...coordinates }))
+              }
+            />
             <div className="qm-profile-form-footer">
               <span className="qm-profile-required-note">
                 * Required fields

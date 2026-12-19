@@ -11,6 +11,7 @@ import {
 import { useAuth } from "../../context/useAuth";
 import { useCart } from "../../context/useCart";
 import "../../styles/quickmart-home.css";
+import { useStoreLocation } from "../../context/StoreLocationContext";
 
 const DEFAULT_CATEGORIES = [
   "Fruits & Vegetables",
@@ -34,6 +35,29 @@ function QuickMartHeader({
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { cart } = useCart();
+  const {
+    stores,
+    selectedStoreId,
+    loading: storesLoading,
+    error: storeError,
+    selectStore,
+  } = useStoreLocation();
+
+  const handleStoreChange = (event) => {
+    const storeId = event.target.value;
+
+    if (!storeId) return;
+
+    try {
+      selectStore(storeId);
+
+      if (location.pathname !== "/home" && location.pathname !== "/") {
+        navigate("/home");
+      }
+    } catch (error) {
+      console.error("Store selection failed:", error);
+    }
+  };
   const location = useLocation();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
@@ -137,19 +161,47 @@ function QuickMartHeader({
             />
           </label>
 
-          <div
-            className="delivery-box"
-            aria-label="Delivery in 10 minutes; location not selected"
-          >
+          <div className="delivery-box">
             <span className="delivery-icon">
               <MapPin size={21} />
             </span>
+
             <span className="qm-delivery-copy">
-              <strong>Delivery in 10 mins</strong>
-              <span>Select Location</span>
+              <strong>Delivery from store</strong>
+
+              <select
+                className="qm-store-selector"
+                aria-label="Select delivery store"
+                value={selectedStoreId || ""}
+                onChange={handleStoreChange}
+                disabled={storesLoading}
+              >
+                <option value="">
+                  {storesLoading ? "Loading stores..." : "Select Location"}
+                </option>
+
+                {stores.map((store) => (
+                  <option key={store.id} value={store.id}>
+                    {store.storeName} - {store.city}
+                  </option>
+                ))}
+              </select>
             </span>
+
             <ChevronDown size={19} />
           </div>
+
+          {storeError && (
+            <p className="qm-store-error" role="alert">
+              {storeError}
+            </p>
+          )}
+
+          {storeError && (
+            <span className="qm-store-error" role="alert">
+              {storeError}
+            </span>
+          )}
 
           {user ? (
             <div className="customer-user-menu" ref={userMenuRef}>

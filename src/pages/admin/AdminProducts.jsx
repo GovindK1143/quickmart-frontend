@@ -40,6 +40,12 @@ const emptyForm = () => ({
   active: true,
   featured: false,
   featuredOrder: "0",
+  sku: "",
+  barcode: "",
+  hsnCode: "",
+  taxCategoryCode: "",
+  gstRate: "",
+  sellingPriceIncludesGst: true,
 });
 
 const formatCurrency = (value) =>
@@ -88,6 +94,12 @@ const mapProductToForm = (product) => ({
   active: product.active !== false,
   featured: product.featured === true,
   featuredOrder: String(product.featuredOrder ?? 0),
+  sku: product.sku ?? "",
+  barcode: product.barcode ?? "",
+  hsnCode: product.hsnCode ?? "",
+  taxCategoryCode: product.taxCategoryCode ?? "",
+  gstRate: product.gstRate == null ? "" : String(product.gstRate),
+  sellingPriceIncludesGst: product.sellingPriceIncludesGst !== false,
 });
 
 const BULK_CSV_HEADERS = [
@@ -103,6 +115,11 @@ const BULK_CSV_HEADERS = [
   "active",
   "featured",
   "featuredOrder",
+  "sku",
+  "barcode",
+  "hsnCode",
+  "taxCategoryCode",
+  "gstRate",
 ];
 
 const MAX_BULK_PRODUCTS = 500;
@@ -198,7 +215,15 @@ const parseBulkCsv = (text) => {
     headers.map((header, index) => [header, index]),
   );
 
-  const requiredHeaders = ["name", "category", "mrp", "sellingprice", "stock"];
+  const requiredHeaders = [
+    "name",
+    "category",
+    "mrp",
+    "sellingprice",
+    "stock",
+    "sku",
+    "gstrate",
+  ];
 
   const missingHeaders = requiredHeaders.filter(
     (header) => !headerIndexes.has(header),
@@ -238,6 +263,8 @@ const parseBulkCsv = (text) => {
 
   const products = [];
   const seenProducts = new Set();
+  const seenSkus = new Set();
+  const seenBarcodes = new Set();
 
   for (const { values, csvRow } of dataRows.slice(0, MAX_BULK_PRODUCTS)) {
     const get = (field) => {
@@ -251,6 +278,68 @@ const parseBulkCsv = (text) => {
     const name = get("name");
     const brand = get("brand");
     const category = get("category");
+
+    const sku = get("sku").toUpperCase();
+    const barcode = get("barcode");
+    const hsnCode = get("hsnCode");
+    const taxCategoryCode = get("taxCategoryCode");
+    const gstRateRaw = get("gstRate");
+    const sellingPriceIncludesGst = parseCsvBoolean(
+      get("sellingPriceIncludesGst"),
+      true,
+      "sellingPriceIncludesGst",
+      csvRow,
+      errors,
+    );
+
+    if (!sku) {
+      errors.push(`CSV row ${csvRow}: SKU is required.`);
+    }
+
+    if (sku && seenSkus.has(sku)) {
+      errors.push(`CSV row ${csvRow}: duplicate SKU in this file.`);
+    }
+
+    if (sku) {
+      seenSkus.add(sku);
+    }
+
+    if (barcode && seenBarcodes.has(barcode)) {
+      errors.push(`CSV row ${csvRow}: duplicate barcode in this file.`);
+    }
+
+    if (barcode) {
+      seenBarcodes.add(barcode);
+    }
+
+    if (sku.length > 60) {
+      errors.push(`CSV row ${csvRow}: SKU cannot exceed 60 characters.`);
+    }
+
+    if (barcode.length > 100) {
+      errors.push(`CSV row ${csvRow}: barcode cannot exceed 100 characters.`);
+    }
+
+    if (hsnCode.length > 30) {
+      errors.push(`CSV row ${csvRow}: HSN code cannot exceed 30 characters.`);
+    }
+
+    if (taxCategoryCode.length > 40) {
+      errors.push(
+        `CSV row ${csvRow}: tax category code cannot exceed 40 characters.`,
+      );
+    }
+
+    const gstRate = Number(gstRateRaw);
+
+    if (
+      !gstRateRaw ||
+      !Number.isFinite(gstRate) ||
+      gstRate < 0 ||
+      gstRate > 100
+    ) {
+      errors.push(`CSV row ${csvRow}: GST rate must be between 0 and 100.`);
+    }
 
     if (!name) {
       errors.push(`CSV row ${csvRow}: product name is required.`);
@@ -368,6 +457,12 @@ const parseBulkCsv = (text) => {
       active,
       featured,
       featuredOrder,
+      sku,
+      barcode: barcode || null,
+      hsnCode: hsnCode || null,
+      taxCategoryCode: taxCategoryCode || null,
+      gstRate,
+      sellingPriceIncludesGst,
     });
   }
 
@@ -603,6 +698,38 @@ function AdminProducts() {
       return;
     }
 
+    const sku = form.sku.trim().toUpperCase();
+    const barcode = form.barcode.trim();
+    const gstRate = Number(form.gstRate);
+
+    if (!editingProduct && !sku) {
+      setFormError("SKU is mandatory for new products.");
+      return;
+    }
+
+    if (sku.length > 60) {
+      setFormError("SKU cannot exceed 60 characters.");
+      return;
+    }
+
+    if (barcode.length > 100) {
+      setFormError("Barcode cannot exceed 100 characters.");
+      return;
+    }
+
+    if (!editingProduct && form.gstRate.trim() === "") {
+      setFormError("GST rate is mandatory for new products.");
+      return;
+    }
+
+    if (
+      form.gstRate.trim() !== "" &&
+      (!Number.isFinite(gstRate) || gstRate < 0 || gstRate > 100)
+    ) {
+      setFormError("GST rate must be between 0 and 100.");
+      return;
+    }
+
     if (
       form.featuredOrder.trim() === "" ||
       !Number.isInteger(featuredOrder) ||
@@ -625,6 +752,13 @@ function AdminProducts() {
       active: Boolean(form.active),
       featured: Boolean(form.featured),
       featuredOrder,
+
+      sku: sku || null,
+      barcode: barcode || null,
+      hsnCode: form.hsnCode.trim() || null,
+      taxCategoryCode: form.taxCategoryCode.trim() || null,
+      gstRate: form.gstRate.trim() === "" ? null : gstRate,
+      sellingPriceIncludesGst: true,
     };
 
     try {
@@ -1301,6 +1435,82 @@ function AdminProducts() {
                 </div>
 
                 <div className="qm-products-form-section">
+                  <div className="qm-products-form-section">
+                    <h4>Product identification and GST</h4>
+
+                    <div className="qm-products-form-grid">
+                      <label>
+                        SKU {!editingProduct && "*"}
+                        <input
+                          value={form.sku}
+                          onChange={(event) =>
+                            updateField("sku", event.target.value)
+                          }
+                          maxLength={60}
+                          placeholder="e.g. RICE-001"
+                          required={!editingProduct}
+                        />
+                      </label>
+
+                      <label>
+                        Barcode (optional)
+                        <input
+                          value={form.barcode}
+                          onChange={(event) =>
+                            updateField("barcode", event.target.value)
+                          }
+                          maxLength={100}
+                          placeholder="Manufacturer barcode"
+                        />
+                      </label>
+
+                      <label>
+                        HSN code
+                        <input
+                          value={form.hsnCode}
+                          onChange={(event) =>
+                            updateField("hsnCode", event.target.value)
+                          }
+                          maxLength={30}
+                          placeholder="HSN code"
+                        />
+                      </label>
+
+                      <label>
+                        Tax category code
+                        <input
+                          value={form.taxCategoryCode}
+                          onChange={(event) =>
+                            updateField("taxCategoryCode", event.target.value)
+                          }
+                          maxLength={40}
+                          placeholder="e.g. GST_5"
+                        />
+                      </label>
+
+                      <label>
+                        GST rate (%) {!editingProduct && "*"}
+                        <input
+                          type="number"
+                          min="0"
+                          max="100"
+                          step="0.01"
+                          value={form.gstRate}
+                          onChange={(event) =>
+                            updateField("gstRate", event.target.value)
+                          }
+                          placeholder="e.g. 5"
+                          required={!editingProduct}
+                        />
+                      </label>
+                    </div>
+
+                    <p className="qm-products-form-hint">
+                      QuickMart uses GST-inclusive selling prices. Existing
+                      legacy products can be updated without assigning a GST
+                      rate immediately.
+                    </p>
+                  </div>
                   <h4>Pricing and inventory</h4>
 
                   <div className="qm-products-form-grid">
@@ -1488,8 +1698,8 @@ function AdminProducts() {
                 <h4>2. Select your completed CSV file</h4>
 
                 <p>
-                  Required columns: name, category, MRP, selling price and
-                  stock. Other columns can be left blank where appropriate.
+                  Required columns: name, category, MRP, selling price, stock,
+                  SKU and GST rate. Barcode, HSN and tax category are optional.
                 </p>
 
                 <label className="qm-products-file-picker">

@@ -71,3 +71,18 @@ export const createProductsBulk = async (products) => {
   const response = await apiClient.post("/products/add/bulk", products);
   return response.data;
 };
+
+/**
+ * Fetch availability for a product at the selected store.
+ */
+export const getStoreProductAvailability = async (storeId, productId) => {
+  if (!storeId || !productId) {
+    throw new Error("Store ID and Product ID are required.");
+  }
+
+  const response = await apiClient.get(
+    `/inventory/stores/${storeId}/products/${productId}/availability`,
+  );
+
+  return response.data;
+};

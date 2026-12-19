@@ -23,7 +23,16 @@ function ProductCard({ product }) {
       ? Math.round(((product.mrp - product.sellingPrice) / product.mrp) * 100)
       : 0;
 
-  const isOutOfStock = product.stock <= 0;
+  // Selected-store inventory availability
+  const availableQuantity = Number(product.availableQuantity ?? 0);
+
+  const availabilityLoaded = product.availabilityLoaded === true;
+
+  const isOutOfStock = availabilityLoaded && availableQuantity <= 0;
+
+  const canAddToCart = availabilityLoaded && availableQuantity > 0;
+
+  const isQuantityLimitReached = quantity >= availableQuantity;
 
   const handleAddToCart = async () => {
     setError("");
@@ -128,6 +137,15 @@ function ProductCard({ product }) {
 
           {product.mrp > product.sellingPrice && <span>₹{product.mrp}</span>}
         </div>
+        {!availabilityLoaded ? (
+          <p className="product-stock-unavailable">Checking availability...</p>
+        ) : isOutOfStock ? (
+          <p className="product-stock-out">Out of Stock</p>
+        ) : (
+          <p className="product-stock-available">
+            {availableQuantity} available
+          </p>
+        )}
 
         {error && <p className="smart-product-error">{error}</p>}
 
@@ -145,10 +163,16 @@ function ProductCard({ product }) {
             <button
               type="button"
               className="smart-add-button"
-              disabled={isOutOfStock || adding}
+              disabled={!canAddToCart || adding}
               onClick={handleAddToCart}
             >
-              {adding ? "Adding..." : isOutOfStock ? "Out of Stock" : "Add"}
+              {adding
+                ? "Adding..."
+                : !availabilityLoaded
+                  ? "Checking..."
+                  : isOutOfStock
+                    ? "Out of Stock"
+                    : "Add"}
             </button>
           ) : (
             <div className="smart-quantity-control">
@@ -168,7 +192,7 @@ function ProductCard({ product }) {
                 type="button"
                 className="smart-quantity-button"
                 onClick={handleIncrease}
-                disabled={updating || quantity >= product.stock}
+                disabled={updating || isQuantityLimitReached}
                 aria-label="Increase quantity"
               >
                 <Plus size={22} />

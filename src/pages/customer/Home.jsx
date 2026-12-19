@@ -4,7 +4,10 @@ import {
   getActiveCategories,
   getAllProducts,
   getFeaturedProducts,
+  getStoreProductAvailability,
 } from "../../services/productService";
+import { useNavigate } from "react-router-dom";
+import { useStoreLocation } from "../../context/StoreLocationContext";
 import ProductGrid from "../../components/product/ProductGrid";
 import QuickMartHeader from "../../components/layout/QuickMartHeader";
 
@@ -608,7 +611,7 @@ function CategoryShowcase({ section, products, onSelect }) {
           {section.tiles.map((tile) => (
             <CategoryTile
               key={tile.title}
-              tile={{ ...tile, filterCategory: section.category }}
+              tile={{ ...tile, filterCategory: tile.title }}
               products={products}
               onSelect={onSelect}
             />
@@ -632,10 +635,15 @@ function Home() {
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [heroImageFailed, setHeroImageFailed] = useState(false);
   const basketRef = useRef(null);
+  const { selectedStoreId, hasSelectedStore } = useStoreLocation();
+  const [availabilityByProductId, setAvailabilityByProductId] = useState({});
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [availabilityError, setAvailabilityError] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     let cancelled = false;
-
+    !selectedStoreId;
     getAllProducts()
       .then((response) => {
         const productList = normalizeProducts(response);
@@ -722,7 +730,107 @@ function Home() {
     return () => {
       cancelled = true;
     };
-  }, [loadAttempt]);
+  }, [loadAttempt, selectedStoreId]);
+
+  // Load stock availability for every product at the selected store.
+  useEffect(() => {
+    let cancelled = false;
+
+    if (!selectedStoreId) {
+      return undefined;
+    }
+
+    const allProducts = [...products, ...featuredProducts];
+
+    const uniqueProducts = Array.from(
+      new Map(
+        allProducts
+          .filter((product) => product?.id != null)
+          .map((product) => [String(product.id), product]),
+      ).values(),
+    );
+
+    if (uniqueProducts.length === 0) {
+      return undefined;
+    }
+
+    const loadAvailability = async () => {
+      setAvailabilityLoading(true);
+      setAvailabilityError("");
+
+      // Clear old store quantities immediately when switching stores.
+      setAvailabilityByProductId({});
+
+      try {
+        const results = await Promise.all(
+          uniqueProducts.map(async (product) => {
+            try {
+              const availability = await getStoreProductAvailability(
+                selectedStoreId,
+                product.id,
+              );
+
+              return [
+                String(product.id),
+                {
+                  availableQuantity: Number(
+                    availability.availableQuantity ?? 0,
+                  ),
+                  availabilityLoaded: true,
+                },
+              ];
+            } catch (requestError) {
+              console.error(
+                `Availability failed for product ${product.id}`,
+                requestError,
+              );
+
+              return [
+                String(product.id),
+                {
+                  availableQuantity: 0,
+                  availabilityLoaded: false,
+                },
+              ];
+            }
+          }),
+        );
+
+        if (cancelled) return;
+
+        const availabilityMap = Object.fromEntries(results);
+
+        setAvailabilityByProductId(availabilityMap);
+
+        const failedRequests = Object.values(availabilityMap).some(
+          (item) => !item.availabilityLoaded,
+        );
+
+        if (failedRequests) {
+          setAvailabilityError(
+            "Some product availability could not be loaded. Please refresh or try again.",
+          );
+        }
+      } catch (requestError) {
+        if (!cancelled) {
+          console.error("Store availability loading failed:", requestError);
+          setAvailabilityError(
+            "Unable to load store inventory. Please try again.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setAvailabilityLoading(false);
+        }
+      }
+    };
+
+    loadAvailability();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedStoreId, products, featuredProducts]);
 
   const categories = useMemo(() => {
     const productCategories = products
@@ -763,20 +871,45 @@ function Home() {
     return source.filter((product) => product && product.active !== false);
   }, [featuredProducts, products]);
 
-  const visibleProducts = hasActiveFilters
+  const baseVisibleProducts = hasActiveFilters
     ? filteredProducts
     : showAllProducts
       ? products
       : defaultFeaturedProducts;
 
+  const visibleProducts = baseVisibleProducts.map((product) => {
+    const availability = availabilityByProductId[String(product.id)];
+
+    return {
+      ...product,
+      availableQuantity: availability?.availableQuantity ?? 0,
+      availabilityLoaded: availability?.availabilityLoaded === true,
+      selectedStoreId,
+    };
+  });
+
   const handleCategoryClick = (category) => {
-    setShowAllProducts(false);
-    setSelectedCategory(category);
-    if (category) {
-      document
-        .getElementById("smart-basket")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!category) {
+      setSelectedCategory("");
+      setSearchText("");
+      setShowAllProducts(true);
+
+      document.getElementById("smart-basket")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+
+      return;
     }
+
+    const slug = category
+      .toLowerCase()
+      .trim()
+      .replace(/&/g, "and")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+
+    navigate(`/category/${slug}?name=${encodeURIComponent(category)}`);
   };
 
   const clearFilters = () => {
@@ -928,8 +1061,17 @@ function Home() {
           )}
 
           <div className="qm-smart-basket-panel">
-            {loading ||
-            (!hasActiveFilters && !showAllProducts && featuredLoading) ? (
+            {!hasSelectedStore ? (
+              <div className="catalogue-message qm-catalogue-message">
+                <h3>Select your store</h3>
+                <p>
+                  Please select your preferred QuickMart store to see product
+                  availability and prices for that location.
+                </p>
+              </div>
+            ) : loading ||
+              availabilityLoading ||
+              (!hasActiveFilters && !showAllProducts && featuredLoading) ? (
               <div className="catalogue-message qm-catalogue-message">
                 <span className="qm-loading-dot" aria-hidden="true" />
                 <p>Loading fresh products...</p>
@@ -948,6 +1090,20 @@ function Home() {
                   }}
                 >
                   Try Again
+                </button>
+              </div>
+            ) : availabilityError ? (
+              <div className="catalogue-message error qm-catalogue-message">
+                <p>{availabilityError}</p>
+                <button
+                  type="button"
+                  className="qm-retry-button"
+                  onClick={() => {
+                    setAvailabilityError("");
+                    setAvailabilityByProductId({});
+                  }}
+                >
+                  Retry
                 </button>
               </div>
             ) : visibleProducts.length > 0 ? (

@@ -1422,3 +1422,188 @@ html {
     font-size: 16px;
   }
 }
+.qm-store-selector {
+  width: 190px;
+  max-width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qm-store-selector:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.qm-store-selector option {
+  background: #ffffff;
+  color: #222222;
+}
+
+.qm-store-error {
+  color: #dc2626;
+  font-size: 12px;
+}
+
+/* Store-specific product availability */
+
+.product-stock-out {
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 6px 0;
+}
+
+.product-stock-available {
+  color: #16803c;
+  font-size: 13px;
+  margin: 6px 0;
+}
+.product-stock-unavailable {
+  color: #6b7280;
+  font-size: 13px;
+  margin: 6px 0;
+}
+
+.qm-store-selector {
+  width: 190px;
+  max-width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qm-store-selector:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.qm-store-selector option {
+  background: #fff;
+  color: #222;
+}
+
+.qm-store-error {
+  color: #dc2626;
+  font-size: 12px;
+}
+
+:root {
+  --qm-primary: #09318d;
+  --qm-accent: #e91e8c;
+  --qm-success: #16a34a;
+  --qm-background: #f8fafc;
+}
+
+body {
+  background: var(--qm-background);
+}
+
+.quickmart-header {
+  background: var(--qm-primary);
+}
+
+.category-navigation {
+  background: #ffffff;
+}
+
+.qm-home-hero h1 {
+  color: #102a63;
+}
+
+.qm-home-shop-button,
+.shop-category-button {
+  background: var(--qm-accent);
+  color: #ffffff;
+}
+
+.qm-home-shop-button:hover,
+.shop-category-button:hover {
+  background: #c91675;
+}
+
+.smart-add-button {
+  background: var(--qm-accent);
+  border-color: var(--qm-accent);
+  color: #ffffff;
+}
+
+.smart-add-button:hover:not(:disabled) {
+  background: #c91675;
+}
+
+.smart-add-button:disabled {
+  background: #cbd5e1;
+  border-color: #cbd5e1;
+  color: #ffffff;
+}
+
+.product-stock-available {
+  color: var(--qm-success);
+}
+
+.product-stock-out {
+  color: #dc2626;
+}
+
+.quickmart-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qm-logo-mark,
+.qm-logo-accent {
+  color: var(--qm-accent);
+}
+
+.qm-offers-panel {
+  padding: 14px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  background: #eef2f7;
+}
+
+.qm-offers-scroller {
+  width: 100%;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+}
+
+.qm-offers-scroller .product-grid {
+  display: flex;
+  gap: 14px;
+  width: 100%;
+}
+
+.qm-offers-scroller .smart-product-card {
+  flex: 0 0 calc((100% - 42px) / 4);
+  min-width: 225px;
+}
+
+@media (max-width: 800px) {
+  .delivery-box {
+    display: flex;
+    order: 6;
+    flex: 1 0 100%;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .qm-offers-scroller .smart-product-card {
+    flex-basis: 78%;
+    min-width: 225px;
+    max-width: 300px;
+  }
+}

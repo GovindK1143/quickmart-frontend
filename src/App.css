@@ -6,21 +6,26 @@
    QUICKMART DESIGN TOKENS
    ========================================================= */
 :root {
-  --qm-green: #006b52;
-  --qm-green-dark: #005442;
-  --qm-green-light: #e8f2ec;
-  --qm-green-deep: #064e3b;
+  --qm-primary: #09318d;
+  --qm-accent: #e91e8c;
+  --qm-success: #16a34a;
 
-  --qm-cream: #fff8e8;
-  --qm-cream-dark: #f5ead3;
-  --qm-champagne: #f8e7c9;
+  --qm-green: #e91e8c;
+  --qm-green-dark: #09318d;
+  --qm-green-light: #eff5ff;
+  --qm-green-deep: #09318d;
 
-  --qm-text: #123b35;
-  --qm-muted: #737b78;
-  --qm-border: #e5e3dc;
+  --qm-cream: #ffffff;
+  --qm-cream-dark: #f1f5f9;
+  --qm-champagne: #f8fafc;
+
+  --qm-text: #14264b;
+  --qm-muted: #64748b;
+  --qm-border: #dbe2ea;
   --qm-white: #ffffff;
-  --qm-background: #faf9f5;
-  --qm-shadow: 0 8px 24px rgba(6, 78, 59, 0.08);
+  --qm-background: #f8fafc;
+
+  --qm-shadow: 0 8px 24px rgba(9, 49, 141, 0.08);
 }
 
 * {
@@ -2291,4 +2296,116 @@ input {
   font-size: 12px;
   letter-spacing: 2px;
   font-weight: 800;
+}
+
+/* =====================================================
+   QUICKMART PHASE 2 — CART AND CHECKOUT THEME
+   ===================================================== */
+
+.cart-page,
+.checkout-page {
+  background: #f8fafc;
+}
+
+.cart-page-top h1,
+.checkout-heading h1 {
+  color: #09318d;
+}
+
+.cart-items-section,
+.cart-summary,
+.checkout-main-card,
+.checkout-summary-card {
+  border-color: #dbe2ea;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(9, 49, 141, 0.06);
+}
+
+.cart-section-heading h2,
+.cart-summary-header h2,
+.checkout-card-heading h2,
+.checkout-summary-heading h2 {
+  color: #09318d;
+}
+
+.quantity-control button {
+  color: #ffffff;
+  background: #09318d;
+  border-color: #09318d;
+}
+
+.quantity-control button:hover:not(:disabled) {
+  background: #1644a5;
+}
+
+.cart-checkout-button,
+.place-order-button,
+.continue-shopping-button {
+  background: #e91e8c;
+  border-color: #e91e8c;
+  color: #ffffff;
+}
+
+.cart-checkout-button:hover:not(:disabled),
+.place-order-button:hover:not(:disabled),
+.continue-shopping-button:hover {
+  background: #c91675;
+  border-color: #c91675;
+}
+
+.cart-checkout-button:disabled,
+.place-order-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cart-item-price,
+.cart-item-subtotal,
+.cart-summary-total strong,
+.checkout-summary-total strong {
+  color: #09318d;
+}
+
+.free-delivery {
+  color: #16a34a;
+}
+
+.remove-cart-item {
+  color: #e91e8c;
+}
+
+.remove-cart-item:hover:not(:disabled) {
+  color: #c91675;
+}
+
+.cart-benefits svg,
+.checkout-info-grid svg {
+  color: #16a34a;
+}
+
+.cart-empty {
+  border-color: #dbe2ea;
+  background: #ffffff;
+}
+
+.empty-cart-icon {
+  color: #e91e8c;
+}
+
+.back-shopping-link {
+  color: #09318d;
+}
+
+.cart-error,
+.checkout-error-message {
+  color: #b91c1c;
+}
+
+.checkout-summary-total {
+  border-top-color: #dbe2ea;
+}
+
+.place-order-button {
+  width: 100%;
+  justify-content: center;
 }
