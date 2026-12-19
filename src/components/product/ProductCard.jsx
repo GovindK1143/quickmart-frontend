@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { Heart, Zap, Minus, Plus } from "lucide-react";
 import { useCart } from "../../context/useCart";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../../context/useAuth";
 
 function ProductCard({ product }) {
   const [imageError, setImageError] = useState(false);
@@ -9,6 +11,9 @@ function ProductCard({ product }) {
   const [error, setError] = useState("");
   const [liked, setLiked] = useState(false);
   const { cart, addProduct, updateItem, removeItem } = useCart();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated } = useAuth();
 
   const cartItem = useMemo(
     () =>
@@ -37,9 +42,20 @@ function ProductCard({ product }) {
   const handleAddToCart = async () => {
     setError("");
 
+    if (!product.selectedStoreId) {
+      setError("Please select a store to check availability.");
+      return;
+    }
+
+    if (!isAuthenticated) {
+      navigate("/login", {
+        state: { backgroundLocation: location },
+      });
+      return;
+    }
+
     try {
       setAdding(true);
-
       await addProduct(product);
     } catch (requestError) {
       setError(
@@ -137,7 +153,11 @@ function ProductCard({ product }) {
 
           {product.mrp > product.sellingPrice && <span>₹{product.mrp}</span>}
         </div>
-        {!availabilityLoaded ? (
+        {!product.selectedStoreId ? (
+          <p className="product-stock-unavailable">
+            Select a store to check availability
+          </p>
+        ) : !availabilityLoaded ? (
           <p className="product-stock-unavailable">Checking availability...</p>
         ) : isOutOfStock ? (
           <p className="product-stock-out">Out of Stock</p>
@@ -168,11 +188,15 @@ function ProductCard({ product }) {
             >
               {adding
                 ? "Adding..."
-                : !availabilityLoaded
-                  ? "Checking..."
-                  : isOutOfStock
-                    ? "Out of Stock"
-                    : "Add"}
+                : !product.selectedStoreId
+                  ? "Select Store"
+                  : !availabilityLoaded
+                    ? "Checking..."
+                    : isOutOfStock
+                      ? "Out of Stock"
+                      : !isAuthenticated
+                        ? "Login to Add"
+                        : "Add"}
             </button>
           ) : (
             <div className="smart-quantity-control">

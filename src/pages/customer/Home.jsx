@@ -10,6 +10,7 @@ import { useNavigate } from "react-router-dom";
 import { useStoreLocation } from "../../context/StoreLocationContext";
 import ProductGrid from "../../components/product/ProductGrid";
 import QuickMartHeader from "../../components/layout/QuickMartHeader";
+import { useAuth } from "../../context/useAuth";
 
 const CATEGORY_TERMS = {
   "fruits & vegetables": ["fruit", "vegetable", "produce", "herb", "coriander"],
@@ -635,15 +636,15 @@ function Home() {
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [heroImageFailed, setHeroImageFailed] = useState(false);
   const basketRef = useRef(null);
-  const { selectedStoreId, hasSelectedStore } = useStoreLocation();
+  const { selectedStoreId } = useStoreLocation();
   const [availabilityByProductId, setAvailabilityByProductId] = useState({});
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
   const [availabilityError, setAvailabilityError] = useState("");
   const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
 
   useEffect(() => {
     let cancelled = false;
-    !selectedStoreId;
     getAllProducts()
       .then((response) => {
         const productList = normalizeProducts(response);
@@ -730,7 +731,7 @@ function Home() {
     return () => {
       cancelled = true;
     };
-  }, [loadAttempt, selectedStoreId]);
+  }, [loadAttempt, selectedStoreId, user?.userId, isAuthenticated]);
 
   // Load stock availability for every product at the selected store.
   useEffect(() => {
@@ -1061,17 +1062,9 @@ function Home() {
           )}
 
           <div className="qm-smart-basket-panel">
-            {!hasSelectedStore ? (
-              <div className="catalogue-message qm-catalogue-message">
-                <h3>Select your store</h3>
-                <p>
-                  Please select your preferred QuickMart store to see product
-                  availability and prices for that location.
-                </p>
-              </div>
-            ) : loading ||
-              availabilityLoading ||
-              (!hasActiveFilters && !showAllProducts && featuredLoading) ? (
+            {loading ||
+            availabilityLoading ||
+            (!hasActiveFilters && !showAllProducts && featuredLoading) ? (
               <div className="catalogue-message qm-catalogue-message">
                 <span className="qm-loading-dot" aria-hidden="true" />
                 <p>Loading fresh products...</p>

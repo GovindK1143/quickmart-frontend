@@ -18,6 +18,7 @@ import QuickMartHeader from "../../components/layout/QuickMartHeader";
 import { getMyAddresses } from "../../services/userService";
 import "../../styles/checkout-address.css";
 import { useStoreLocation } from "../../context/StoreLocationContext";
+import { getProductById } from "../../services/productService";
 
 function getCheckoutError(error) {
   return (
@@ -46,6 +47,7 @@ function Checkout() {
 
   const {
     selectedStoreId,
+    selectedStore,
     hasSelectedStore,
     loading: storesLoading,
   } = useStoreLocation();
@@ -64,6 +66,7 @@ function Checkout() {
   const paymentStatus = String(orderResult?.paymentStatus ?? "").toUpperCase();
 
   const orderId = orderResult?.orderId ?? orderResult?.id;
+  const [gstExpanded, setGstExpanded] = useState(false);
 
   const paymentPending =
     orderResult !== null &&
@@ -73,6 +76,114 @@ function Checkout() {
   const selectedAddress = savedAddresses.find(
     (address) => String(address.id) === selectedAddressId,
   );
+
+  const [checkoutProducts, setCheckoutProducts] = useState([]);
+  const [gstLoading, setGstLoading] = useState(false);
+
+  const DELIVERY_THRESHOLD = 500;
+  const DELIVERY_FEE = 30;
+
+  // Cart product subtotal (GST-inclusive).
+  const productSubtotal = Number(cart.totalAmount || 0);
+
+  // Delivery fee: ₹30 below ₹500; otherwise free.
+  const deliveryFee = productSubtotal < DELIVERY_THRESHOLD ? DELIVERY_FEE : 0;
+
+  const checkoutTotal = productSubtotal + deliveryFee;
+
+  // Fetch product GST information.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadCheckoutProducts() {
+      if (!cart.items?.length) {
+        setCheckoutProducts([]);
+        setGstLoading(false);
+        return;
+      }
+
+      setGstLoading(true);
+
+      try {
+        const products = await Promise.all(
+          cart.items.map((item) => getProductById(item.productId)),
+        );
+
+        if (!cancelled) {
+          setCheckoutProducts(products);
+        }
+      } catch (error) {
+        console.error("Unable to load GST information:", error);
+
+        if (!cancelled) {
+          setCheckoutProducts([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setGstLoading(false);
+        }
+      }
+    }
+
+    void loadCheckoutProducts();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [cart.items]);
+
+  const roundMoney = (value) =>
+    Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+
+  // Calculate GST using GST-inclusive product prices.
+  const gstSummary = checkoutProducts.reduce(
+    (totals, product) => {
+      const cartItem = cart.items.find(
+        (item) => Number(item.productId) === Number(product.id),
+      );
+
+      if (!cartItem) return totals;
+
+      const quantity = Number(cartItem.quantity || 0);
+      const unitPrice = Number(product.sellingPrice || 0);
+      const gstRate = Number(product.gstRate || 0);
+
+      const lineInclusive = roundMoney(unitPrice * quantity);
+
+      const taxable =
+        gstRate > 0
+          ? roundMoney((lineInclusive * 100) / (100 + gstRate))
+          : lineInclusive;
+
+      const tax = roundMoney(lineInclusive - taxable);
+
+      totals.taxable = roundMoney(totals.taxable + taxable);
+      totals.tax = roundMoney(totals.tax + tax);
+
+      return totals;
+    },
+    { taxable: 0, tax: 0 },
+  );
+
+  // IMPORTANT: selectedStore is already obtained from useStoreLocation()
+  // at the top of Checkout(). Do not call the hook again here.
+  const intraState =
+    String(selectedAddress?.state || "")
+      .trim()
+      .toLowerCase() ===
+    String(selectedStore?.state || "")
+      .trim()
+      .toLowerCase();
+
+  const cgst = intraState ? roundMoney(gstSummary.tax / 2) : 0;
+  const sgst = intraState ? roundMoney(gstSummary.tax - cgst) : 0;
+  const igst = intraState ? 0 : gstSummary.tax;
+
+  const formatMoney = (value) =>
+    Number(value || 0).toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
 
   // Load saved delivery addresses and prefer the default address.
   useEffect(() => {
@@ -500,12 +611,88 @@ function Checkout() {
 
               <div className="checkout-summary-row">
                 <span>Subtotal</span>
-                <span>₹{cart.totalAmount}</span>
+                <strong>₹{formatMoney(productSubtotal)}</strong>
               </div>
 
               <div className="checkout-summary-row">
-                <span>Delivery</span>
-                <strong className="free-delivery">FREE</strong>
+                <span>Delivery & Handling Charges</span>
+                <strong>
+                  {deliveryFee === 0 ? (
+                    <span className="free-delivery">FREE</span>
+                  ) : (
+                    `₹${formatMoney(deliveryFee)}`
+                  )}
+                </strong>
+              </div>
+
+              {deliveryFee > 0 && (
+                <p className="checkout-delivery-hint">
+                  Add ₹{formatMoney(DELIVERY_THRESHOLD - productSubtotal)} more
+                  to get free delivery.
+                </p>
+              )}
+
+              <div className="checkout-gst-summary">
+                <button
+                  type="button"
+                  className="checkout-gst-toggle"
+                  onClick={() => setGstExpanded((previous) => !previous)}
+                  aria-expanded={gstExpanded}
+                >
+                  <strong>GST Summary</strong>
+
+                  <span className="checkout-gst-toggle-right">
+                    {gstLoading ? "Calculating..." : "GST included"}
+
+                    <span
+                      className={`checkout-gst-chevron ${
+                        gstExpanded ? "expanded" : ""
+                      }`}
+                    >
+                      ▼
+                    </span>
+                  </span>
+                </button>
+
+                {gstExpanded && (
+                  <div className="checkout-gst-details">
+                    {gstLoading ? (
+                      <small>Calculating GST details...</small>
+                    ) : checkoutProducts.length === cart.items.length ? (
+                      <>
+                        <div className="checkout-summary-row">
+                          <span>Taxable Value</span>
+                          <span>₹{formatMoney(gstSummary.taxable)}</span>
+                        </div>
+
+                        <div className="checkout-summary-row">
+                          <span>CGST</span>
+                          <span>₹{formatMoney(cgst)}</span>
+                        </div>
+
+                        <div className="checkout-summary-row">
+                          <span>SGST</span>
+                          <span>₹{formatMoney(sgst)}</span>
+                        </div>
+
+                        <div className="checkout-summary-row">
+                          <span>IGST</span>
+                          <span>₹{formatMoney(igst)}</span>
+                        </div>
+
+                        <div className="checkout-summary-row checkout-gst-total">
+                          <strong>Total GST</strong>
+                          <strong>₹{formatMoney(gstSummary.tax)}</strong>
+                        </div>
+                      </>
+                    ) : (
+                      <small>
+                        GST details are temporarily unavailable. The final tax
+                        calculation will be verified by QuickMart.
+                      </small>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="checkout-summary-row">
@@ -514,8 +701,8 @@ function Checkout() {
               </div>
 
               <div className="checkout-summary-total">
-                <span>Total</span>
-                <strong>₹{cart.totalAmount}</strong>
+                <span>Total Payable</span>
+                <strong>₹{formatMoney(checkoutTotal)}</strong>
               </div>
 
               {checkoutError && (
@@ -560,7 +747,7 @@ function Checkout() {
                       ? "Loading Addresses..."
                       : !selectedAddress
                         ? "Select an Address"
-                        : "Place Order"}
+                        : `Pay ₹${formatMoney(checkoutTotal)}`}
               </button>
 
               <p className="checkout-note">

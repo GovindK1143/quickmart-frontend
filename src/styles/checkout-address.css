@@ -1,8 +1,17 @@
+/* =========================================================
+   QUICKMART CHECKOUT — ADDRESS, PAYMENT & ORDER SUMMARY
+   Optimized consolidated stylesheet
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   1. DELIVERY ADDRESS
+   --------------------------------------------------------- */
+
 .checkout-delivery-card {
   margin: 28px 0;
   padding: 22px;
-  background: #fff;
-  border: 1px solid #e0e9e3;
+  background: #ffffff;
+  border: 1px solid #dbe2ea;
   border-radius: 16px;
 }
 
@@ -16,13 +25,13 @@
 
 .checkout-delivery-heading h2 {
   margin: 5px 0 7px;
-  color: #18392b;
+  color: #09318d;
   font-size: 1.25rem;
 }
 
 .checkout-delivery-heading p:not(.section-eyebrow) {
   margin: 0;
-  color: #647369;
+  color: #64748b;
   font-size: 0.9rem;
   line-height: 1.5;
 }
@@ -33,19 +42,22 @@
   justify-content: center;
   flex-shrink: 0;
   padding: 9px 13px;
-  border: 1px solid #b9d8c4;
+  border: 1px solid #c5d3f0;
   border-radius: 9px;
-  color: #08633f;
-  background: #f6fbf7;
+  background: #f5f8ff;
+  color: #09318d;
   font-size: 0.84rem;
   font-weight: 700;
   text-decoration: none;
+  transition: 160ms ease;
 }
 
 .checkout-manage-address-link:hover {
-  background: #eaf6ee;
-  border-color: #7db995;
+  background: #eaf0ff;
+  border-color: #09318d;
 }
+
+/* Address list */
 
 .checkout-address-list {
   display: grid;
@@ -58,7 +70,7 @@
   align-items: start;
   gap: 13px;
   padding: 16px;
-  background: #fff;
+  background: #ffffff;
   border: 1px solid #dfe7e1;
   border-radius: 12px;
   cursor: pointer;
@@ -69,20 +81,20 @@
 }
 
 .checkout-address-option:hover {
-  border-color: #9bc9aa;
+  border-color: #09318d;
 }
 
 .checkout-address-option.selected {
-  background: #f2faf4;
-  border-color: #278453;
-  box-shadow: inset 0 0 0 1px #278453;
+  background: #f0f5ff;
+  border-color: #09318d;
+  box-shadow: inset 0 0 0 1px #09318d;
 }
 
 .checkout-address-option input[type="radio"] {
   width: 17px;
   height: 17px;
   margin: 3px 0 0;
-  accent-color: #278453;
+  accent-color: #09318d;
   cursor: pointer;
 }
 
@@ -106,7 +118,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #21543a;
+  color: #09318d;
   font-size: 0.84rem;
   font-weight: 750;
 }
@@ -123,13 +135,13 @@
 }
 
 .checkout-default-badge {
-  color: #17623a;
-  background: #e1f3e5;
+  color: #166534;
+  background: #dcfce7;
 }
 
 .checkout-selected-badge {
-  color: #075b42;
-  background: #dff2e8;
+  color: #09318d;
+  background: #e8efff;
 }
 
 .checkout-address-option-content > strong {
@@ -148,6 +160,8 @@
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
+
+/* Address loading, error and empty states */
 
 .checkout-address-status {
   margin: 0;
@@ -173,7 +187,7 @@
   padding: 7px 12px;
   border: 1px solid #d79a94;
   border-radius: 7px;
-  background: #fff;
+  background: #ffffff;
   color: #8b241e;
   font-weight: 700;
   cursor: pointer;
@@ -207,54 +221,9 @@
   line-height: 1.5;
 }
 
-.checkout-error-message {
-  margin-top: 14px;
-  color: #b42318;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.checkout-pending-message {
-  margin-top: 14px;
-  padding: 12px;
-  border-radius: 8px;
-  background: #fff8e8;
-  color: #795500;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.checkout-pending-message p {
-  margin-bottom: 0;
-}
-
-.checkout-pending-message a {
-  display: inline-block;
-  margin-top: 8px;
-  color: #005442;
-  font-weight: 700;
-}
-
-@media (max-width: 640px) {
-  .checkout-delivery-card {
-    padding: 15px;
-    margin: 20px 0;
-  }
-
-  .checkout-delivery-heading {
-    flex-direction: column;
-  }
-
-  .checkout-manage-address-link {
-    align-self: flex-start;
-  }
-
-  .checkout-address-option {
-    padding: 13px;
-  }
-}
-
-/* QuickMart Phase 2 — Checkout payment selection */
+/* ---------------------------------------------------------
+   2. PAYMENT METHOD
+   --------------------------------------------------------- */
 
 .checkout-payment-card {
   margin: 24px 0;
@@ -312,16 +281,16 @@
 .checkout-payment-option input {
   width: 17px;
   height: 17px;
-  accent-color: #e91e8c;
   flex-shrink: 0;
+  accent-color: #e91e8c;
 }
 
 .checkout-payment-option-content {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  flex: 1;
 }
 
 .checkout-payment-option-content strong {
@@ -336,8 +305,8 @@
 }
 
 .checkout-payment-selected-icon {
-  color: #16a34a;
   flex-shrink: 0;
+  color: #16a34a;
 }
 
 .checkout-payment-demo-note {
@@ -350,51 +319,210 @@
   line-height: 1.6;
 }
 
-.checkout-address-option.selected {
-  background: #f0f5ff;
-  border-color: #09318d;
-  box-shadow: inset 0 0 0 1px #09318d;
+/* ---------------------------------------------------------
+   3. ORDER SUMMARY
+   --------------------------------------------------------- */
+
+.checkout-summary-card {
+  position: sticky;
+  top: 20px;
+  align-self: start;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #dbe2ea;
+  border-top: 5px solid #09318d;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
 }
 
-.checkout-address-option input[type="radio"] {
-  accent-color: #09318d;
+.checkout-summary-heading {
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e7eb;
 }
 
-.checkout-address-label {
+.checkout-summary-heading h2 {
+  margin: 0;
   color: #09318d;
+  font-size: 1.2rem;
+  font-weight: 750;
 }
 
-.checkout-default-badge {
-  color: #166534;
-  background: #dcfce7;
+.checkout-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0;
+  color: #46534b;
+  font-size: 0.91rem;
 }
 
-.checkout-selected-badge {
+.checkout-summary-row > strong {
+  color: #26352b;
+  text-align: right;
+}
+
+/* Delivery charge */
+
+.free-delivery {
+  color: #16a34a;
+  font-weight: 750;
+}
+
+.checkout-delivery-hint {
+  margin: 5px 0 12px;
+  color: #527900;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+/* GST expandable section */
+
+.checkout-gst-summary {
+  margin: 16px 0;
+  padding: 12px 14px;
+  background: #f7f8f5;
+  border-radius: 8px;
+}
+
+.checkout-gst-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 3px 0;
+  border: none;
+  background: transparent;
+  color: #26352b;
+  cursor: pointer;
+  text-align: left;
+}
+
+.checkout-gst-toggle > strong {
+  font-size: 14px;
+}
+
+.checkout-gst-toggle:focus-visible {
+  outline: 2px solid #09318d;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.checkout-gst-toggle-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #788078;
+  font-size: 11px;
+}
+
+.checkout-gst-chevron {
+  display: inline-block;
+  transition: transform 200ms ease;
+}
+
+.checkout-gst-chevron.expanded {
+  transform: rotate(180deg);
+}
+
+.checkout-gst-details {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px dashed #d8ddd2;
+}
+
+.checkout-gst-details .checkout-summary-row {
+  margin: 10px 0;
+  font-size: 0.85rem;
+}
+
+.checkout-gst-total {
+  padding-top: 10px;
+  border-top: 1px solid #dfe4da;
+}
+
+/* Total payable */
+
+.checkout-summary-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 15px 12px;
+  border-radius: 7px;
+  background: #f0f7e6;
+  color: #26352b;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.checkout-summary-total strong {
   color: #09318d;
-  background: #e8efff;
+  font-size: 1.2rem;
 }
 
-.checkout-manage-address-link {
-  border-color: #c5d3f0;
-  color: #09318d;
-  background: #f5f8ff;
+/* Place order button */
+
+.checkout-summary-card .place-order-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 16px;
 }
 
-.checkout-manage-address-link:hover {
-  background: #eaf0ff;
-  border-color: #09318d;
+.checkout-summary-card .place-order-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
-@media (max-width: 640px) {
-  .checkout-payment-card {
-    padding: 15px;
-  }
-
-  .checkout-payment-options {
-    grid-template-columns: 1fr;
-  }
+.checkout-summary-card .checkout-note {
+  margin: 12px 0 0;
+  color: #778078;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  text-align: center;
 }
-/* Successful order confirmation */
+
+/* ---------------------------------------------------------
+   4. CHECKOUT ERRORS AND PAYMENT STATUS
+   --------------------------------------------------------- */
+
+.checkout-error-message {
+  margin-top: 14px;
+  color: #b42318;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.checkout-pending-message {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff8e8;
+  color: #795500;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.checkout-pending-message p {
+  margin-bottom: 0;
+}
+
+.checkout-pending-message a {
+  display: inline-block;
+  margin-top: 8px;
+  color: #005442;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------
+   5. SUCCESSFUL ORDER CONFIRMATION
+   --------------------------------------------------------- */
 
 .checkout-page .cart-empty[role="status"] {
   max-width: 650px;
@@ -417,11 +545,62 @@
 }
 
 .checkout-page .cart-empty[role="status"] h2 {
-  color: #09318d;
   margin-top: 20px;
+  color: #09318d;
 }
 
 .checkout-page .cart-empty[role="status"] p {
   color: #64748b;
   line-height: 1.6;
+}
+
+/* ---------------------------------------------------------
+   6. RESPONSIVE DESIGN
+   --------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .checkout-summary-card {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .checkout-delivery-card,
+  .checkout-payment-card {
+    margin: 20px 0;
+    padding: 15px;
+  }
+
+  .checkout-delivery-heading {
+    flex-direction: column;
+  }
+
+  .checkout-manage-address-link {
+    align-self: flex-start;
+  }
+
+  .checkout-address-option {
+    padding: 13px;
+  }
+
+  .checkout-payment-options {
+    grid-template-columns: 1fr;
+  }
+
+  .checkout-summary-card {
+    padding: 16px;
+  }
+
+  .checkout-summary-total {
+    font-size: 0.95rem;
+  }
+
+  .checkout-summary-total strong {
+    font-size: 1.1rem;
+  }
+
+  .checkout-page .cart-empty[role="status"] {
+    margin: 20px auto;
+    padding: 30px 18px;
+  }
 }

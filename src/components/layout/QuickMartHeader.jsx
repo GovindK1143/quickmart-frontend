@@ -197,12 +197,6 @@ function QuickMartHeader({
             </p>
           )}
 
-          {storeError && (
-            <span className="qm-store-error" role="alert">
-              {storeError}
-            </span>
-          )}
-
           {user ? (
             <div className="customer-user-menu" ref={userMenuRef}>
               <button
