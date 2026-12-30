@@ -5,6 +5,13 @@ export const getOrdersByUserId = async (userId) => {
   return response.data;
 };
 
+// Fetch complete details of one order.
+export const getOrderDetails = async (orderId) => {
+  const response = await apiClient.get(`/orders/${orderId}`);
+  return response.data;
+};
+
+// Fetch the latest order and payment status.
 export const getOrderStatus = async (orderId) => {
   const response = await apiClient.get(`/orders/${orderId}/status`);
   return response.data;

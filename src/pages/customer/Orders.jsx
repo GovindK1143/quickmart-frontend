@@ -610,7 +610,9 @@ function Orders() {
                         <h3>GST Summary</h3>
                         <div>
                           <span>Taxable value</span>
-                          <strong>{formatCurrency(order.totalTaxableAmount)}</strong>
+                          <strong>
+                            {formatCurrency(order.totalTaxableAmount)}
+                          </strong>
                         </div>
                         <div>
                           <span>CGST</span>
@@ -626,7 +628,9 @@ function Orders() {
                         </div>
                         <div className="qm-order-tax-total">
                           <span>Total GST</span>
-                          <strong>{formatCurrency(order.totalTaxAmount)}</strong>
+                          <strong>
+                            {formatCurrency(order.totalTaxAmount)}
+                          </strong>
                         </div>
                       </section>
                     )}
@@ -675,6 +679,13 @@ function Orders() {
                       </div>
 
                       <div className="qm-order-actions">
+                        <Link
+                          to={`/orders/${order.orderId}`}
+                          className="qm-orders-details-btn"
+                        >
+                          <Package size={16} />
+                          View Details
+                        </Link>
                         {canRetry && (
                           <button
                             type="button"

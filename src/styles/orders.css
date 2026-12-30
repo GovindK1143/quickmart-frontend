@@ -563,7 +563,6 @@
   }
 }
 
-
 /* GST breakdown returned by Order Service */
 .qm-order-tax-summary {
   display: grid;
@@ -609,5 +608,34 @@
     margin-right: 14px;
     margin-left: 14px;
     padding: 13px;
+  }
+}
+
+.qm-orders-details-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid #09318d;
+  border-radius: 8px;
+  background: #f1f5ff;
+  color: #09318d;
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+  transition: 160ms ease;
+}
+
+.qm-orders-details-btn:hover {
+  background: #e5edff;
+  border-color: #e91e8c;
+  color: #e91e8c;
+}
+
+@media (max-width: 600px) {
+  .qm-orders-details-btn {
+    width: 100%;
   }
 }

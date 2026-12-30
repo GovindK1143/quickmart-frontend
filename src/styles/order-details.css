@@ -1,0 +1,778 @@
+/* =========================================================
+   QUICKMART — ORDER DETAILS & TRACKING
+   Theme: Deep Blue + White + Bubblegum Pink + Fresh Green
+   ========================================================= */
+
+.qm-order-details-page {
+  min-height: calc(100vh - 80px);
+  padding: 28px 20px 60px;
+  background: #f8fafc;
+  color: #14264b;
+}
+
+.qm-order-details-container {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+}
+
+.qm-order-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 22px;
+  color: #09318d;
+  font-size: 14px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.qm-order-back-link:hover {
+  color: #e91e8c;
+}
+
+.qm-order-details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.qm-order-eyebrow {
+  margin: 0 0 6px;
+  color: #e91e8c;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 1.7px;
+}
+
+.qm-order-details-header h1 {
+  margin: 0;
+  color: #09318d;
+  font-size: clamp(27px, 4vw, 36px);
+  letter-spacing: -0.8px;
+}
+
+.qm-order-details-header > div > p:last-child {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.qm-order-refresh-button,
+.qm-order-secondary-button,
+.qm-order-primary-button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #fff;
+  color: #09318d;
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+  cursor: pointer;
+  transition: 160ms ease;
+}
+
+.qm-order-refresh-button:hover,
+.qm-order-secondary-button:hover {
+  border-color: #09318d;
+  background: #f1f5ff;
+}
+
+.qm-order-refresh-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.qm-order-primary-button {
+  border-color: #e91e8c;
+  background: #e91e8c;
+  color: #fff;
+}
+
+.qm-order-primary-button:hover {
+  border-color: #c91675;
+  background: #c91675;
+}
+
+.qm-order-status-banner {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+  padding: 18px 20px;
+  border: 1px solid #dbe2ea;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 7px 22px rgba(9, 49, 141, 0.05);
+}
+
+.qm-order-status-icon {
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eaf0ff;
+  color: #09318d;
+}
+
+.qm-order-status-banner > div:nth-child(2),
+.qm-order-status-banner-payment {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.qm-order-status-banner span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.qm-order-status-banner strong {
+  color: #09318d;
+  font-size: 16px;
+}
+
+.qm-order-status-banner-payment {
+  margin-left: auto;
+  text-align: right;
+}
+
+.qm-order-status-banner-payment strong.success {
+  color: #16a34a;
+}
+
+.qm-order-status-banner-payment strong.pending {
+  color: #a16207;
+}
+
+.qm-order-status-banner-payment strong.danger {
+  color: #dc2626;
+}
+
+.qm-order-details-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(290px, 0.9fr);
+  align-items: start;
+  gap: 22px;
+}
+
+.qm-order-details-main,
+.qm-order-details-sidebar {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.qm-order-panel {
+  min-width: 0;
+  padding: 21px;
+  border: 1px solid #dbe2ea;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 7px 22px rgba(9, 49, 141, 0.05);
+}
+
+.qm-order-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 19px;
+}
+
+.qm-order-panel-heading > svg {
+  flex: 0 0 auto;
+  color: #09318d;
+}
+
+.qm-order-panel-heading h2 {
+  margin: 0;
+  color: #09318d;
+  font-size: 19px;
+}
+
+.qm-order-panel-heading .qm-order-eyebrow {
+  margin-bottom: 5px;
+}
+
+/* Tracking timeline */
+
+.qm-order-timeline {
+  position: relative;
+  display: grid;
+  gap: 0;
+  padding: 4px 0;
+}
+
+.qm-order-timeline-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 13px;
+  min-height: 76px;
+}
+
+.qm-order-timeline-step:not(:last-child)::after {
+  position: absolute;
+  top: 37px;
+  bottom: 0;
+  left: 17px;
+  width: 2px;
+  background: #dbe2ea;
+  content: "";
+}
+
+.qm-order-timeline-step.completed:not(:last-child)::after {
+  background: #16a34a;
+}
+
+.qm-order-timeline-marker {
+  position: relative;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #dbe2ea;
+  border-radius: 50%;
+  background: #fff;
+  color: #94a3b8;
+}
+
+.qm-order-timeline-step.completed .qm-order-timeline-marker {
+  border-color: #16a34a;
+  background: #16a34a;
+  color: #fff;
+}
+
+.qm-order-timeline-step.current .qm-order-timeline-marker {
+  box-shadow: 0 0 0 5px #dcfce7;
+}
+
+.qm-order-timeline-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 2px 0 20px;
+}
+
+.qm-order-timeline-content strong {
+  color: #334155;
+  font-size: 14px;
+}
+
+.qm-order-timeline-step.completed .qm-order-timeline-content strong {
+  color: #09318d;
+}
+
+.qm-order-timeline-content span {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.qm-order-timeline-content small {
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.qm-order-auto-refresh {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #edf0f4;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.qm-order-cancelled-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid #fecaca;
+  border-radius: 9px;
+  background: #fff7f7;
+  color: #b91c1c;
+}
+
+.qm-order-cancelled-message strong {
+  font-size: 14px;
+}
+
+.qm-order-cancelled-message p {
+  margin: 6px 0 0;
+  color: #7f1d1d;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Ordered products */
+
+.qm-order-detail-items {
+  display: grid;
+}
+
+.qm-order-detail-item {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 0;
+  border-top: 1px solid #edf0f4;
+}
+
+.qm-order-detail-product-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #f1f5ff;
+  color: #09318d;
+}
+
+.qm-order-detail-product-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.qm-order-detail-product-info strong {
+  overflow-wrap: anywhere;
+  color: #18304e;
+  font-size: 14px;
+}
+
+.qm-order-detail-product-info span,
+.qm-order-detail-product-info small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.qm-order-detail-product-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  text-align: right;
+}
+
+.qm-order-detail-product-price strong {
+  color: #09318d;
+  font-size: 14px;
+}
+
+.qm-order-detail-product-price span {
+  color: #64748b;
+  font-size: 11px;
+}
+
+/* Delivery address */
+
+.qm-order-address-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 15px;
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.qm-order-address-icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #eaf0ff;
+  color: #09318d;
+}
+
+.qm-order-address-card > div:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.qm-order-address-card strong {
+  color: #18304e;
+  font-size: 13px;
+}
+
+.qm-order-address-card span,
+.qm-order-address-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.qm-order-address-label {
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: #e8efff;
+  color: #09318d !important;
+  font-weight: 700;
+}
+
+.qm-order-store-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 13px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.qm-order-store-info svg {
+  color: #16a34a;
+}
+
+.qm-order-store-info strong {
+  color: #18304e;
+}
+
+/* Payment and price summary */
+
+.qm-order-payment-status,
+.qm-order-payment-row,
+.qm-order-price-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 13px 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.qm-order-payment-row strong,
+.qm-order-price-row strong {
+  max-width: 65%;
+  color: #26364e;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.qm-order-pill {
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.qm-order-pill.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.qm-order-pill.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.qm-order-pill.danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.qm-order-retry-button {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 17px;
+  padding: 10px 13px;
+  border: 1px solid #e91e8c;
+  border-radius: 8px;
+  background: #fff5fa;
+  color: #c91675;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.qm-order-retry-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.qm-order-gst-box {
+  margin-top: 17px;
+  padding: 13px;
+  border-radius: 9px;
+  background: #f8fafc;
+}
+
+.qm-order-gst-box h3 {
+  margin: 0 0 12px;
+  color: #18304e;
+  font-size: 13px;
+}
+
+.qm-order-gst-total {
+  padding-top: 10px;
+  border-top: 1px solid #dbe2ea;
+}
+
+.qm-order-grand-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 17px;
+  padding: 15px 12px;
+  border-radius: 8px;
+  background: #eff5ff;
+  color: #18304e;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.qm-order-grand-total strong {
+  color: #09318d;
+  font-size: 19px;
+}
+
+.qm-order-security-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 13px;
+  border-radius: 9px;
+  background: #effaf2;
+  color: #166534;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.qm-order-security-note svg {
+  flex: 0 0 auto;
+}
+
+/* Notices, loading and empty states */
+
+.qm-order-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 17px;
+  padding: 13px;
+  border: 1px solid #dbe2ea;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.qm-order-notice.error {
+  border-color: #fecaca;
+  background: #fff7f7;
+  color: #b91c1c;
+}
+
+.qm-order-notice.success {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.qm-order-notice.pending {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.qm-order-notice button {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.qm-order-details-loading,
+.qm-order-details-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 300px;
+  padding: 35px 20px;
+  border: 1px solid #dbe2ea;
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+}
+
+.qm-order-details-empty > svg {
+  color: #09318d;
+}
+
+.qm-order-details-empty h1 {
+  margin: 0;
+  color: #09318d;
+  font-size: 23px;
+}
+
+.qm-order-details-empty p {
+  max-width: 480px;
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.qm-order-details-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #dbe2ea;
+  border-top-color: #e91e8c;
+  border-radius: 50%;
+  animation: qm-order-spin 0.8s linear infinite;
+}
+
+.qm-order-spinning {
+  animation: qm-order-spin 0.8s linear infinite;
+}
+
+@keyframes qm-order-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.qm-order-muted {
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* Bottom actions */
+
+.qm-order-bottom-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 11px;
+  margin-top: 24px;
+}
+
+/* Responsive */
+
+@media (max-width: 850px) {
+  .qm-order-details-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .qm-order-details-sidebar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .qm-order-security-note {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .qm-order-details-page {
+    padding: 20px 13px 40px;
+  }
+
+  .qm-order-details-header {
+    align-items: flex-start;
+  }
+
+  .qm-order-details-header h1 {
+    font-size: 27px;
+  }
+
+  .qm-order-refresh-button {
+    min-height: 38px;
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .qm-order-status-banner {
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+
+  .qm-order-status-banner-payment {
+    width: 100%;
+    margin: 8px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid #edf0f4;
+    text-align: left;
+  }
+
+  .qm-order-panel {
+    padding: 16px;
+  }
+
+  .qm-order-panel-heading h2 {
+    font-size: 17px;
+  }
+
+  .qm-order-details-sidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .qm-order-detail-item {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 9px;
+  }
+
+  .qm-order-detail-product-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .qm-order-detail-product-info strong {
+    font-size: 12px;
+  }
+
+  .qm-order-detail-product-price strong {
+    font-size: 12px;
+  }
+
+  .qm-order-bottom-actions {
+    flex-direction: column-reverse;
+  }
+
+  .qm-order-bottom-actions > * {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qm-order-details-spinner,
+  .qm-order-spinning {
+    animation: none;
+  }
+}

@@ -17,6 +17,7 @@ import Profile from "../pages/customer/Profile";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import { useAuth } from "../context/useAuth";
 import CategoryProducts from "../pages/customer/CategoryProducts";
+import OrderDetails from "../pages/customer/OrderDetails";
 
 function NotFound() {
   return (
@@ -78,6 +79,8 @@ function AppRoutes() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/orders" element={<Orders />} />
+          {/* Individual order details and tracking */}
+          <Route path="/orders/:orderId" element={<OrderDetails />} />
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
