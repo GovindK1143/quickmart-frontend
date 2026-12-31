@@ -59,18 +59,14 @@ function Login({ isModal = false, onClose }) {
     try {
       setLoading(true);
 
-      const loggedInUser = await login(
+      await login(
         formData.username.trim(),
         formData.password,
       );
 
-      if (loggedInUser.role === "ADMIN") {
-        navigate("/admin", { replace: true });
-      } else {
-        const destination = location.state?.from?.pathname || "/home";
+      const destination = location.state?.from?.pathname || "/home";
 
-        navigate(destination, { replace: true });
-      }
+      navigate(destination, { replace: true });
     } catch (requestError) {
       const message =
         requestError.response?.data?.message ||
@@ -120,7 +116,7 @@ function Login({ isModal = false, onClose }) {
 
       <div className="login-card">
         <div className="login-header">
-          <p className="login-small-title">WELCOME BACK</p>
+          <p className="login-small-title">CUSTOMER LOGIN</p>
           <h2 id="login-title">Sign in to QuickMart</h2>
           <p>Continue shopping from where you left off.</p>
         </div>

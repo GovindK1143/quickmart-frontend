@@ -4,7 +4,7 @@ import { storage } from "../utils/storage";
 import { AuthContext } from "./authContextValue";
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => storage.getUser());
+  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [logoutInProgress, setLogoutInProgress] = useState(false);
 
@@ -18,11 +18,12 @@ export function AuthProvider({ children }) {
       }
 
       try {
-        await getCurrentUser();
+        const session = await getCurrentUser();
 
         const storedUser = storage.getUser();
 
-        if (storedUser) {
+        if (session.role === "CUSTOMER" && storedUser?.role === "CUSTOMER" &&
+            session.username?.toLowerCase() === storedUser.email?.toLowerCase()) {
           setUser(storedUser);
         } else {
           storage.clear();
@@ -42,6 +43,10 @@ export function AuthProvider({ children }) {
   const login = async (username, password) => {
     const loginResponse = await loginApi(username, password);
 
+    if (loginResponse.role !== "CUSTOMER" || !loginResponse.token) {
+      storage.clear();
+      throw new Error("Use a customer account to shop.");
+    }
     storage.setToken(loginResponse.token);
 
     const loggedInUser = {

@@ -273,6 +273,7 @@ function Checkout() {
       const response = await placeOrder(
         Number(selectedStoreId),
         Number(selectedAddress.id),
+        selectedPaymentMethod,
       );
 
       setOrderResult(response);

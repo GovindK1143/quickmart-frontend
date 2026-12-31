@@ -1,4 +1,4 @@
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import QuickMartHeader from "../../components/layout/QuickMartHeader";
 import { ArrowLeft, ShieldCheck, Truck } from "lucide-react";
 import CartItem from "../../components/cart/CartItem";
@@ -23,10 +23,6 @@ function Cart() {
         </div>
       </div>
     );
-  }
-
-  if (user?.role === "ADMIN") {
-    return <Navigate to="/admin" replace />;
   }
 
   const handleCheckout = () => {

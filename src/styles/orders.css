@@ -21,7 +21,7 @@
 
 .qm-orders-eyebrow {
   margin: 0 0 8px;
-  color: #16843b;
+  color: var(--qm-primary);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 1.4px;
@@ -69,7 +69,7 @@
 }
 
 .qm-orders-refresh-btn:hover:not(:disabled) {
-  border-color: #16843b;
+  border-color: var(--qm-primary);
   background: #f2faf3;
 }
 
@@ -80,8 +80,8 @@
 }
 
 .qm-orders-primary-btn {
-  border: 1px solid #16843b;
-  background: #16843b;
+  border: 1px solid var(--qm-primary);
+  background: var(--qm-primary);
   color: #fff;
 }
 
@@ -129,8 +129,8 @@
   width: 68px;
   height: 68px;
   border-radius: 20px;
-  background: #eef8ef;
-  color: #16843b;
+  background: #edf3ff;
+  color: var(--qm-primary);
 }
 
 .qm-orders-list {
@@ -167,8 +167,8 @@
   width: 46px;
   height: 46px;
   border-radius: 13px;
-  background: #eef8ef;
-  color: #16843b;
+  background: #edf3ff;
+  color: var(--qm-primary);
 }
 
 .qm-order-identity h2 {
@@ -306,13 +306,13 @@
 }
 
 .qm-orders-retry-btn {
-  border: 1px solid #16843b;
+  border: 1px solid var(--qm-primary);
   background: #fff;
-  color: #16843b;
+  color: var(--qm-primary);
 }
 
 .qm-orders-retry-btn:hover:not(:disabled) {
-  background: #eef8ef;
+  background: #edf3ff;
 }
 
 .qm-orders-payment-success,
@@ -388,7 +388,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #16843b;
+  color: var(--qm-primary);
   font-size: 14px;
   font-weight: 800;
   text-decoration: none;
@@ -402,7 +402,7 @@
   width: 30px;
   height: 30px;
   border: 3px solid #dbe8dc;
-  border-top-color: #16843b;
+  border-top-color: var(--qm-primary);
   border-radius: 50%;
   animation: qm-orders-spin 0.8s linear infinite;
 }

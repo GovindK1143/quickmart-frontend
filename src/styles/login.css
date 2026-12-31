@@ -16,7 +16,7 @@
   background:
     radial-gradient(
       circle at 15% 20%,
-      rgba(248, 231, 201, 0.8),
+      rgba(233, 239, 255, 0.8),
       transparent 35%
     ),
     var(--qm-background);
@@ -30,7 +30,7 @@
   background: white;
   border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 18px 50px rgba(6, 78, 59, 0.12);
+  box-shadow: 0 18px 50px rgba(9, 49, 141, 0.12);
 }
 
 .login-brand-panel {
@@ -146,7 +146,7 @@
 
 .login-input-wrapper:focus-within {
   border-color: var(--qm-green);
-  box-shadow: 0 0 0 3px rgba(0, 107, 82, 0.1);
+  box-shadow: 0 0 0 3px rgba(9, 49, 141, 0.1);
 }
 
 .login-input-wrapper input {
@@ -293,7 +293,7 @@
   place-items: center;
   border: 1px solid #e5e8e4;
   border-radius: 50%;
-  color: #16483f;
+  color: var(--qm-primary);
   background: #ffffff;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
   cursor: pointer;
@@ -303,12 +303,12 @@
 }
 
 .login-modal-close:hover {
-  background: #fff8e8;
+  background: #f0f4ff;
   transform: scale(1.05);
 }
 
 .login-modal-close:focus-visible {
-  outline: 3px solid #008166;
+  outline: 3px solid var(--qm-accent);
   outline-offset: 3px;
 }
 
@@ -392,7 +392,7 @@
   justify-content: center;
   min-height: 36px;
   padding: 8px 14px;
-  border: 1px solid #e5dfce;
+  border: 1px solid #dbe2ea;
   border-radius: 9px;
   background: var(--qm-cream);
   color: var(--qm-green-deep);
@@ -410,11 +410,11 @@
 .login-footer .register-link-button:hover {
   background: var(--qm-green);
   color: #fff;
-  box-shadow: 0 5px 12px rgba(6, 78, 59, 0.15);
+  box-shadow: 0 5px 12px rgba(9, 49, 141, 0.15);
   transform: translateY(-1px);
 }
 
 .login-footer .register-link-button:focus-visible {
-  outline: 3px solid rgba(0, 107, 82, 0.25);
+  outline: 3px solid rgba(9, 49, 141, 0.25);
   outline-offset: 3px;
 }

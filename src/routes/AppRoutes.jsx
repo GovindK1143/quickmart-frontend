@@ -1,5 +1,4 @@
 import {
-  Navigate,
   Route,
   Routes,
   useLocation,
@@ -14,7 +13,7 @@ import Cart from "../pages/customer/Cart";
 import Checkout from "../pages/customer/Checkout";
 import Orders from "../pages/customer/Orders";
 import Profile from "../pages/customer/Profile";
-import AdminDashboard from "../pages/admin/AdminDashboard";
+import { useEffect } from "react";
 import { useAuth } from "../context/useAuth";
 import CategoryProducts from "../pages/customer/CategoryProducts";
 import OrderDetails from "../pages/customer/OrderDetails";
@@ -28,8 +27,14 @@ function NotFound() {
   );
 }
 
+function StaffPortal() {
+  const url = import.meta.env.VITE_EMPLOYEE_PORTAL_URL || "http://localhost:5174/login";
+  useEffect(() => { window.location.replace(url); }, [url]);
+  return <a href={url}>Open employee sign-in</a>;
+}
+
 function RoleBasedHome() {
-  const { user, loading, isAuthenticated } = useAuth();
+  const { loading } = useAuth();
 
   // Wait until the existing authentication session is checked.
   if (loading) {
@@ -38,11 +43,6 @@ function RoleBasedHome() {
         <p>Loading...</p>
       </div>
     );
-  }
-
-  // Administrators should always land on the Admin Dashboard.
-  if (user?.role === "ADMIN" && isAuthenticated) {
-    return <Navigate to="/admin" replace />;
   }
 
   // Preserve the normal customer and guest homepage.
@@ -83,10 +83,7 @@ function AppRoutes() {
           <Route path="/orders/:orderId" element={<OrderDetails />} />
         </Route>
 
-        <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
-          <Route path="/admin" element={<AdminDashboard />} />
-        </Route>
-
+        <Route path="/admin/*" element={<StaffPortal />} />
         <Route path="*" element={<NotFound />} />
         <Route path="/category/:categorySlug" element={<CategoryProducts />} />
       </Routes>

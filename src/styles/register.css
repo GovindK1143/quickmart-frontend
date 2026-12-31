@@ -8,7 +8,7 @@
   background:
     radial-gradient(
       circle at 12% 18%,
-      rgba(248, 231, 201, 0.52),
+      rgba(233, 239, 255, 0.52),
       transparent 30%
     ),
     var(--qm-background);
@@ -21,10 +21,10 @@
   min-height: 720px;
   margin: 0 auto;
   overflow: hidden;
-  border: 1px solid rgba(6, 78, 59, 0.08);
+  border: 1px solid rgba(9, 49, 141, 0.08);
   border-radius: 24px;
   background: #fff;
-  box-shadow: 0 20px 60px rgba(6, 78, 59, 0.11);
+  box-shadow: 0 20px 60px rgba(9, 49, 141, 0.11);
 }
 
 /* Left brand panel */
@@ -40,10 +40,10 @@
   background:
     radial-gradient(
       circle at 95% 22%,
-      rgba(248, 231, 201, 0.16),
+      rgba(233, 239, 255, 0.16),
       transparent 35%
     ),
-    linear-gradient(145deg, #064e3b 0%, #006b52 58%, #005442 100%);
+    linear-gradient(145deg, #082771 0%, var(--qm-primary) 58%, #1648ac 100%);
   color: #fff;
 }
 
@@ -74,7 +74,7 @@
 }
 
 .register-brand-logo svg {
-  color: #f8e7c9;
+  color: #ffe5f4;
 }
 
 .register-brand-copy {
@@ -84,7 +84,7 @@
 }
 
 .register-brand-eyebrow {
-  color: #f8e7c9;
+  color: #ffe5f4;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.8px;
@@ -99,7 +99,7 @@
 }
 
 .register-brand-copy h1 span {
-  color: #f8e7c9;
+  color: #ffe5f4;
 }
 
 .register-brand-copy p {
@@ -128,7 +128,7 @@
   border: 1px solid rgba(255, 248, 232, 0.2);
   border-radius: 13px;
   background: rgba(255, 248, 232, 0.1);
-  color: #f8e7c9;
+  color: #ffe5f4;
 }
 
 .register-benefit strong,
@@ -163,7 +163,7 @@
 
 .register-brand-footer svg {
   flex: 0 0 auto;
-  color: #f8e7c9;
+  color: #ffe5f4;
 }
 
 /* Right form panel */
@@ -252,7 +252,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #24453c;
+  color: var(--qm-text);
   font-size: 12px;
   font-weight: 750;
 }
@@ -306,7 +306,7 @@
 .register-input-wrap input:focus {
   border-color: var(--qm-green);
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(0, 107, 82, 0.09);
+  box-shadow: 0 0 0 3px rgba(9, 49, 141, 0.09);
 }
 
 .register-password-toggle {
@@ -352,8 +352,8 @@
   padding: 12px 18px;
   border: 0;
   border-radius: 10px;
-  background: linear-gradient(110deg, #006b52, #064e3b);
-  box-shadow: 0 8px 17px rgba(6, 78, 59, 0.15);
+  background: linear-gradient(110deg, var(--qm-primary), #082771);
+  box-shadow: 0 8px 17px rgba(9, 49, 141, 0.15);
   color: #fff;
   text-align: center;
   text-decoration: none;
@@ -368,11 +368,11 @@
 
 .register-submit:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 11px 23px rgba(6, 78, 59, 0.2);
+  box-shadow: 0 11px 23px rgba(9, 49, 141, 0.2);
 }
 
 .register-submit:focus-visible {
-  outline: 3px solid rgba(0, 107, 82, 0.25);
+  outline: 3px solid rgba(9, 49, 141, 0.25);
   outline-offset: 3px;
 }
 
@@ -601,7 +601,7 @@
   min-height: 32px;
   margin-left: 5px;
   padding: 5px 12px;
-  border: 1px solid #e5dfce;
+  border: 1px solid #dbe2ea;
   border-radius: 8px;
   background: var(--qm-cream);
   color: var(--qm-green-deep);
@@ -620,7 +620,7 @@
 }
 
 .register-switch-copy a:focus-visible {
-  outline: 3px solid rgba(0, 107, 82, 0.25);
+  outline: 3px solid rgba(9, 49, 141, 0.25);
   outline-offset: 3px;
 }
 

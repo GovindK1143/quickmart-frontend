@@ -104,7 +104,7 @@ export function CartProvider({ children }) {
         } else if (!user) {
           setCart(buildGuestCart());
         } else {
-          // ADMIN does not use the customer cart.
+          // Clear stale sessions left by older versions.
           setCart(emptyCart);
         }
       } catch (requestError) {
@@ -293,7 +293,7 @@ export function CartProvider({ children }) {
     }
   };
 
-  const placeOrder = async (storeId, addressId) => {
+  const placeOrder = async (storeId, addressId, paymentMethod) => {
     setError("");
 
     // Only customer accounts can place orders.
@@ -330,6 +330,7 @@ export function CartProvider({ children }) {
       const orderResponse = await checkoutCart(
         Number(storeId),
         Number(addressId),
+        paymentMethod,
       );
 
       const paymentStatus = String(
