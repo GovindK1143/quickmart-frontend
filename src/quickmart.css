@@ -1,4 +1,4 @@
-/* QuickMart palette shared by the customer and employee applications. */
+/* VillageBasket palette shared by the customer and employee applications. */
 :root {
   --qm-primary: #09318D;
   --qm-white: #FFFFFF;
@@ -18,4 +18,13 @@
   --qm-accent-soft: color-mix(in srgb, var(--qm-accent) 8%, var(--qm-white));
   --qm-success-soft: color-mix(in srgb, var(--qm-success) 9%, var(--qm-white));
   --qm-focus: color-mix(in srgb, var(--qm-primary) 15%, transparent);
+}
+
+.vb-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  background: var(--qm-white);
 }

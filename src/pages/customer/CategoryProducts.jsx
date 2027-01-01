@@ -1,3 +1,5 @@
+import { useStoreAvailability } from "../../context/useStoreAvailability";
+import { publicProduct } from "../../brand";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ChevronRight, Eye, EyeOff, SlidersHorizontal } from "lucide-react";
@@ -9,7 +11,6 @@ import { useStoreLocation } from "../../context/StoreLocationContext";
 import {
   getActiveCategories,
   getAllProducts,
-  getStoreProductAvailability,
 } from "../../services/productService";
 
 import "../../styles/category-products.css";
@@ -170,15 +171,13 @@ function CategoryProducts() {
   const categoryName =
     searchParams.get("name") || categorySlug.replace(/-/g, " ");
 
-  const { stores, selectedStoreId, hasSelectedStore } = useStoreLocation();
+  const { selectedStore, selectedStoreId, hasSelectedStore, loading: storesLoading, error: storeError } = useStoreLocation();
 
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [searchText, setSearchText] = useState("");
-  const [availability, setAvailability] = useState({});
 
   const [loading, setLoading] = useState(true);
-  const [availabilityLoading, setAvailabilityLoading] = useState(false);
   const [error, setError] = useState("");
 
   const [showFilters, setShowFilters] = useState(true);
@@ -196,7 +195,7 @@ function CategoryProducts() {
         if (cancelled) return;
 
         setProducts(
-          normalizeList(productResponse).filter(
+          normalizeList(productResponse).map(publicProduct).filter(
             (product) => product && product.active !== false,
           ),
         );
@@ -222,61 +221,6 @@ function CategoryProducts() {
     };
   }, []);
 
-  // Load availability for the selected physical store.
-  useEffect(() => {
-    let cancelled = false;
-
-    if (!selectedStoreId || products.length === 0) {
-      return undefined;
-    }
-
-    Promise.resolve().then(() => {
-      if (!cancelled) {
-        setAvailabilityLoading(true);
-        setAvailability({});
-      }
-    });
-
-    Promise.all(
-      products.map(async (product) => {
-        try {
-          const result = await getStoreProductAvailability(
-            selectedStoreId,
-            product.id,
-          );
-
-          return [
-            String(product.id),
-            {
-              availableQuantity: Number(result.availableQuantity ?? 0),
-              availabilityLoaded: true,
-            },
-          ];
-        } catch {
-          return [
-            String(product.id),
-            {
-              availableQuantity: 0,
-              availabilityLoaded: false,
-            },
-          ];
-        }
-      }),
-    )
-      .then((entries) => {
-        if (!cancelled) {
-          setAvailability(Object.fromEntries(entries));
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setAvailabilityLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedStoreId, products]);
-
   // Match the selected category.
   const matchingProducts = useMemo(
     () =>
@@ -290,6 +234,10 @@ function CategoryProducts() {
         return productMatches(product, categoryName, categorySlug);
       }),
     [products, categoryName, categorySlug],
+  );
+
+  const { stock: availability, failed, retry } = useStoreAvailability(
+    selectedStoreId, matchingProducts.map((product) => product.id),
   );
 
   const brands = useMemo(
@@ -306,10 +254,7 @@ function CategoryProducts() {
   const visibleProducts = useMemo(() => {
     let result = matchingProducts.map((product) => ({
       ...product,
-      availableQuantity:
-        availability[String(product.id)]?.availableQuantity ?? 0,
-      availabilityLoaded:
-        availability[String(product.id)]?.availabilityLoaded === true,
+      ...availability[product.id],
       selectedStoreId,
     }));
 
@@ -366,10 +311,6 @@ function CategoryProducts() {
     sortBy,
   ]);
 
-  const selectedStore = stores.find(
-    (store) => String(store.id) === String(selectedStoreId),
-  );
-
   const toggleBrand = (brand) => {
     setSelectedBrands((current) =>
       current.includes(brand)
@@ -404,7 +345,7 @@ function CategoryProducts() {
 
         <div className="qm-category-title-row">
           <div>
-            <p className="section-eyebrow">SHOP QUICKMART</p>
+            <p className="section-eyebrow">SHOP VILLAGEBASKET</p>
 
             <h1>{categoryName === "all" ? "All Products" : categoryName}</h1>
 
@@ -444,10 +385,9 @@ function CategoryProducts() {
 
         {!hasSelectedStore ? (
           <div className="qm-category-store-prompt">
-            <h2>Select your store</h2>
+            <h2>{storesLoading ? "Loading stores…" : storeError}</h2>
             <p>
-              Choose a QuickMart store from the delivery selector to see local
-              stock availability and add products to your basket.
+              Use the delivery selector above to check local stock.
             </p>
           </div>
         ) : (
@@ -555,7 +495,10 @@ function CategoryProducts() {
                 </span>
               </div>
 
-              {loading || availabilityLoading ? (
+              {failed && (
+                <p role="alert">Some stock checks failed. <button type="button" className="qm-retry-button" onClick={retry}>Retry</button></p>
+              )}
+              {loading ? (
                 <div className="qm-category-state">
                   Loading products and store availability…
                 </div>

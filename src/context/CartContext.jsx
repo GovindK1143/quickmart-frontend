@@ -41,6 +41,8 @@ export function CartProvider({ children }) {
   const [cart, setCart] = useState(emptyCart);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [syncFailed, setSyncFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   const loadingRef = useRef(false);
   const refreshInFlightRef = useRef(false);
@@ -84,6 +86,7 @@ export function CartProvider({ children }) {
     const loadCart = async () => {
       loadingRef.current = true;
       setLoading(true);
+      setSyncFailed(false);
       setError("");
 
       try {
@@ -93,9 +96,9 @@ export function CartProvider({ children }) {
           if (guestItems.length > 0) {
             for (const item of guestItems) {
               await addCartItem(item.productId, item.quantity);
+              // Retrying after a partial merge must not add accepted lines again.
+              removeGuestCartItem(item.productId);
             }
-
-            clearGuestCart();
           }
 
           const serverCart = await getCart();
@@ -111,7 +114,8 @@ export function CartProvider({ children }) {
         console.error("Failed to load cart:", requestError);
 
         if (user?.role === "CUSTOMER") {
-          setCart(buildGuestCart());
+          setSyncFailed(true);
+          setCart(emptyCart);
         } else if (!user) {
           setCart(buildGuestCart());
         } else {
@@ -131,7 +135,7 @@ export function CartProvider({ children }) {
     };
 
     loadCart();
-  }, [user, authLoading]);
+  }, [user, authLoading, attempt]);
 
   useEffect(() => {
     if (authLoading || user?.role !== "CUSTOMER") {
@@ -308,7 +312,7 @@ export function CartProvider({ children }) {
 
     if (!Number.isInteger(Number(storeId)) || Number(storeId) <= 0) {
       const requestError = new Error(
-        "Please select a valid QuickMart store before placing the order.",
+        "Please select a valid VillageBasket store before placing the order.",
       );
 
       setError(requestError.message);
@@ -382,6 +386,8 @@ export function CartProvider({ children }) {
     clearCart,
     placeOrder,
     refreshCart,
+    syncFailed,
+    retrySync: () => setAttempt((n) => n + 1),
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

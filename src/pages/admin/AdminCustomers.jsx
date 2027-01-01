@@ -264,7 +264,7 @@ function AdminCustomers() {
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = `quickmart-customers-${new Date()
+    link.download = `villagebasket-customers-${new Date()
       .toISOString()
       .slice(0, 10)}.csv`;
 

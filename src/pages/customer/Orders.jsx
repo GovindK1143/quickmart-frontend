@@ -1,3 +1,4 @@
+import { brandLabel } from "../../brand";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -420,7 +421,7 @@ function Orders() {
               <h1>Sign in to view your orders</h1>
               <p>Your order history is available after you sign in.</p>
               <Link className="qm-orders-primary-btn" to="/home">
-                Go to QuickMart <ArrowRight size={17} />
+                Go to VillageBasket <ArrowRight size={17} />
               </Link>
             </div>
           </div>
@@ -457,7 +458,7 @@ function Orders() {
         <div className="qm-orders-container">
           <header className="qm-orders-header">
             <div>
-              <p className="qm-orders-eyebrow">QUICKMART ACCOUNT</p>
+              <p className="qm-orders-eyebrow">VILLAGEBASKET ACCOUNT</p>
               <h1>My Orders</h1>
               <p className="qm-orders-subtitle">
                 View your purchases, payment status, and order progress.
@@ -583,7 +584,7 @@ function Orders() {
 
                           <div className="qm-order-item-details">
                             <strong>
-                              {item.productName || `Product #${item.productId}`}
+                              {brandLabel(item.productName) || `Product #${item.productId}`}
                             </strong>
 
                             <span>

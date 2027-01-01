@@ -1,3 +1,4 @@
+import BrandLogo from "../BrandLogo";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -41,23 +42,10 @@ function QuickMartHeader({
     loading: storesLoading,
     error: storeError,
     selectStore,
+    selectedStore,
+    refreshStores,
   } = useStoreLocation();
 
-  const handleStoreChange = (event) => {
-    const storeId = event.target.value;
-
-    if (!storeId) return;
-
-    try {
-      selectStore(storeId);
-
-      if (location.pathname !== "/home" && location.pathname !== "/") {
-        navigate("/home");
-      }
-    } catch (error) {
-      console.error("Store selection failed:", error);
-    }
-  };
   const location = useLocation();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
@@ -132,22 +120,16 @@ function QuickMartHeader({
       return;
     }
 
-    navigate("/home");
+    navigate(category ? "/category/" + encodeURIComponent(category.toLowerCase().replaceAll(" ", "-")) +
+      "?name=" + encodeURIComponent(category) : "/category/all");
   };
 
   return (
     <div className="qm-sticky-header-shell">
       <header className="quickmart-header">
         <div className="quickmart-header-inner">
-          <Link
-            to="/home"
-            className="quickmart-logo"
-            onClick={(event) => {
-              event.preventDefault();
-              window.location.assign("/home");
-            }}
-          >
-            QuickMart
+          <Link to="/home" className="quickmart-logo" aria-label="VillageBasket home">
+            <BrandLogo />
           </Link>
 
           <label className="quickmart-search">
@@ -161,40 +143,34 @@ function QuickMartHeader({
             />
           </label>
 
-          <div className="delivery-box">
-            <span className="delivery-icon">
-              <MapPin size={21} />
-            </span>
-
-            <span className="qm-delivery-copy">
-              <strong>Delivery from store</strong>
-
+          {storeError ? (
+            <button type="button" className="delivery-box store-retry" onClick={refreshStores}>
+              <span role="alert">{storeError}</span> <strong>Retry</strong>
+            </button>
+          ) : (
+            <label className="delivery-box">
+              <MapPin size={20} aria-hidden="true" />
+              <span className="qm-delivery-copy">
+                <strong>Delivery from store</strong>
+                <span>{selectedStore?.storeName || "Loading stores…"}</span>
+              </span>
+              <ChevronDown size={18} aria-hidden="true" />
               <select
                 className="qm-store-selector"
                 aria-label="Select delivery store"
-                value={selectedStoreId || ""}
-                onChange={handleStoreChange}
-                disabled={storesLoading}
+                aria-busy={storesLoading}
+                value={selectedStoreId ?? ""}
+                onChange={(event) => selectStore(event.target.value)}
+                disabled={!stores.length}
               >
-                <option value="">
-                  {storesLoading ? "Loading stores..." : "Select Location"}
-                </option>
-
+                {!stores.length && <option value="">Loading stores…</option>}
                 {stores.map((store) => (
                   <option key={store.id} value={store.id}>
-                    {store.storeName} - {store.city}
+                    {store.storeName}{store.city && !store.storeName?.includes(store.city) ? " · " + store.city : ""}
                   </option>
                 ))}
               </select>
-            </span>
-
-            <ChevronDown size={19} />
-          </div>
-
-          {storeError && (
-            <p className="qm-store-error" role="alert">
-              {storeError}
-            </p>
+            </label>
           )}
 
           {user ? (
@@ -281,7 +257,7 @@ function QuickMartHeader({
           <Link
             to="/cart"
             className="header-cart-button"
-            aria-label={`Shopping cart, ${cart.totalItems || 0} items`}
+            aria-label={`Shopping cart, ${cart.totalItems || 0} ${cart.totalItems === 1 ? "item" : "items"}`}
           >
             <ShoppingCart size={29} />
             {cart.totalItems > 0 && (

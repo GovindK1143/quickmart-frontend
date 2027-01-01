@@ -1,3 +1,4 @@
+import { brandLabel } from "../../brand";
 import { ArrowRight, Truck } from "lucide-react";
 
 function CartSummary({ cart, onCheckout, checkoutDisabled }) {
@@ -16,11 +17,11 @@ function CartSummary({ cart, onCheckout, checkoutDisabled }) {
         {cart.items.map((item) => (
           <div key={item.productId} className="cart-summary-item">
             <div className="cart-summary-item-image">
-              <img src={item.imageUrl} alt={item.productName} />
+              <img src={item.imageUrl} alt={brandLabel(item.productName)} />
             </div>
 
             <div className="cart-summary-item-info">
-              <strong>{item.productName}</strong>
+              <strong>{brandLabel(item.productName)}</strong>
 
               <span>
                 {item.quantity} × ₹{item.sellingPrice}

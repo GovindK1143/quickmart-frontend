@@ -4,13 +4,14 @@ import {
   getActiveCategories,
   getAllProducts,
   getFeaturedProducts,
-  getStoreProductAvailability,
 } from "../../services/productService";
 import { useNavigate } from "react-router-dom";
 import { useStoreLocation } from "../../context/StoreLocationContext";
 import ProductGrid from "../../components/product/ProductGrid";
+import BrandLogo from "../../components/BrandLogo";
 import QuickMartHeader from "../../components/layout/QuickMartHeader";
-import { useAuth } from "../../context/useAuth";
+import { useStoreAvailability } from "../../context/useStoreAvailability";
+import { publicProduct } from "../../brand";
 
 const CATEGORY_TERMS = {
   "fruits & vegetables": ["fruit", "vegetable", "produce", "herb", "coriander"],
@@ -155,7 +156,7 @@ const PROMO_SHORTCUTS = [
   },
   {
     icon: "🧺",
-    title: "QuickMart Combos",
+    title: "VillageBasket Combos",
     subtitle: "Handpicked value packs",
     category: "Snacks & Munchies",
     tone: "sand",
@@ -461,7 +462,7 @@ const TOP_OFFERS = [
     tone: "green",
   },
   {
-    eyebrow: "QUICKMART COMBOS",
+    eyebrow: "VILLAGEBASKET COMBOS",
     title: "COMBOS\nYOU’LL LOVE",
     caption: "Explore value combinations",
     tone: "orange",
@@ -636,18 +637,14 @@ function Home() {
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [heroImageFailed, setHeroImageFailed] = useState(false);
   const basketRef = useRef(null);
-  const { selectedStoreId } = useStoreLocation();
-  const [availabilityByProductId, setAvailabilityByProductId] = useState({});
-  const [availabilityLoading, setAvailabilityLoading] = useState(false);
-  const [availabilityError, setAvailabilityError] = useState("");
+  const { selectedStore, selectedStoreId, loading: storesLoading, error: storeError } = useStoreLocation();
   const navigate = useNavigate();
-  const { user, isAuthenticated } = useAuth();
 
   useEffect(() => {
     let cancelled = false;
     getAllProducts()
       .then((response) => {
-        const productList = normalizeProducts(response);
+        const productList = normalizeProducts(response)?.map(publicProduct);
 
         if (!productList) {
           console.error("Unexpected /products/all response shape:", response);
@@ -702,7 +699,7 @@ function Home() {
 
     getFeaturedProducts()
       .then((response) => {
-        const productList = normalizeProducts(response);
+        const productList = normalizeProducts(response)?.map(publicProduct);
 
         if (!productList) {
           throw new Error(
@@ -731,107 +728,7 @@ function Home() {
     return () => {
       cancelled = true;
     };
-  }, [loadAttempt, selectedStoreId, user?.userId, isAuthenticated]);
-
-  // Load stock availability for every product at the selected store.
-  useEffect(() => {
-    let cancelled = false;
-
-    if (!selectedStoreId) {
-      return undefined;
-    }
-
-    const allProducts = [...products, ...featuredProducts];
-
-    const uniqueProducts = Array.from(
-      new Map(
-        allProducts
-          .filter((product) => product?.id != null)
-          .map((product) => [String(product.id), product]),
-      ).values(),
-    );
-
-    if (uniqueProducts.length === 0) {
-      return undefined;
-    }
-
-    const loadAvailability = async () => {
-      setAvailabilityLoading(true);
-      setAvailabilityError("");
-
-      // Clear old store quantities immediately when switching stores.
-      setAvailabilityByProductId({});
-
-      try {
-        const results = await Promise.all(
-          uniqueProducts.map(async (product) => {
-            try {
-              const availability = await getStoreProductAvailability(
-                selectedStoreId,
-                product.id,
-              );
-
-              return [
-                String(product.id),
-                {
-                  availableQuantity: Number(
-                    availability.availableQuantity ?? 0,
-                  ),
-                  availabilityLoaded: true,
-                },
-              ];
-            } catch (requestError) {
-              console.error(
-                `Availability failed for product ${product.id}`,
-                requestError,
-              );
-
-              return [
-                String(product.id),
-                {
-                  availableQuantity: 0,
-                  availabilityLoaded: false,
-                },
-              ];
-            }
-          }),
-        );
-
-        if (cancelled) return;
-
-        const availabilityMap = Object.fromEntries(results);
-
-        setAvailabilityByProductId(availabilityMap);
-
-        const failedRequests = Object.values(availabilityMap).some(
-          (item) => !item.availabilityLoaded,
-        );
-
-        if (failedRequests) {
-          setAvailabilityError(
-            "Some product availability could not be loaded. Please refresh or try again.",
-          );
-        }
-      } catch (requestError) {
-        if (!cancelled) {
-          console.error("Store availability loading failed:", requestError);
-          setAvailabilityError(
-            "Unable to load store inventory. Please try again.",
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setAvailabilityLoading(false);
-        }
-      }
-    };
-
-    loadAvailability();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedStoreId, products, featuredProducts]);
+  }, [loadAttempt]);
 
   const categories = useMemo(() => {
     const productCategories = products
@@ -872,22 +769,32 @@ function Home() {
     return source.filter((product) => product && product.active !== false);
   }, [featuredProducts, products]);
 
-  const baseVisibleProducts = hasActiveFilters
+  const showFeatured = !hasActiveFilters && !showAllProducts;
+  const feed = hasActiveFilters
     ? filteredProducts
-    : showAllProducts
+    : showAllProducts || !defaultFeaturedProducts.length
       ? products
       : defaultFeaturedProducts;
+  const waitingForFeatured = showFeatured && featuredLoading && !defaultFeaturedProducts.length;
+  const primary = useStoreAvailability(
+    selectedStoreId, waitingForFeatured ? [] : feed.map((product) => product.id),
+  );
+  // A store may carry groceries but none of the featured products.
+  const soldOut = showFeatured && defaultFeaturedProducts.length > 0 &&
+    feed.every((product) => primary.stock[product.id]?.availableQuantity < 1);
+  const featuredIds = new Set(feed.map((product) => product.id));
+  const alternatives = soldOut ? products.filter((p) => !featuredIds.has(p.id)) : [];
+  const fallback = useStoreAvailability(selectedStoreId, alternatives.map((p) => p.id));
+  const { stock, failed, retry } = alternatives.length ? fallback : primary;
+  const visibleProducts = (alternatives.length ? alternatives : feed).map((product) => ({
+    ...product,
+    ...stock[product.id],
+    selectedStoreId,
+  }));
 
-  const visibleProducts = baseVisibleProducts.map((product) => {
-    const availability = availabilityByProductId[String(product.id)];
-
-    return {
-      ...product,
-      availableQuantity: availability?.availableQuantity ?? 0,
-      availabilityLoaded: availability?.availabilityLoaded === true,
-      selectedStoreId,
-    };
-  });
+  // Keep unavailable items discoverable, behind items shoppers can buy here.
+  const unavailable = (item) => item.availabilityFailed || item.availableQuantity < 1;
+  visibleProducts.sort((a, b) => Number(unavailable(a)) - Number(unavailable(b)));
 
   const handleCategoryClick = (category) => {
     if (!category) {
@@ -927,7 +834,7 @@ function Home() {
   };
 
   return (
-    <div className="quickmart-home">
+    <div id="top" className="quickmart-home">
       <QuickMartHeader
         searchText={searchText}
         onSearchChange={setSearchText}
@@ -939,7 +846,7 @@ function Home() {
       <main className="quickmart-main qm-home-main">
         <section
           className="qm-promo-shortcuts"
-          aria-label="QuickMart promotions"
+          aria-label="VillageBasket promotions"
         >
           {PROMO_SHORTCUTS.map((promo) => (
             <button
@@ -971,14 +878,14 @@ function Home() {
           aria-label="Fresh groceries promotion"
         >
           <div className="qm-home-hero-content">
-            <p className="qm-home-hero-eyebrow">QUICKMART</p>
+            <p className="qm-home-hero-eyebrow">VILLAGEBASKET</p>
             <h1>
               Fresh groceries
               <br />
               at your doorstep
             </h1>
             <p className="qm-home-hero-description">
-              Quality products, great prices and fast delivery.
+              Your village, your groceries, together.
             </p>
             <a
               href="#smart-basket"
@@ -1018,7 +925,7 @@ function Home() {
               <p className="section-eyebrow">FRESH & QUALITY</p>
               <h2>{showAllProducts ? "All Products" : "Products for You"}</h2>
               <p className="qm-section-caption">
-                Your everyday favourites, delivered fresh.
+                {selectedStore ? `Stock at ${selectedStore.storeName}` : "Your everyday favourites, delivered fresh."}
               </p>
             </div>
             <div className="products-heading-actions qm-basket-actions">
@@ -1061,15 +968,18 @@ function Home() {
             </div>
           )}
 
+          {failed && (
+            <p role="alert">Some stock checks failed. <button type="button" className="qm-retry-button" onClick={retry}>Retry</button></p>
+          )}
           <div className="qm-smart-basket-panel">
-            {loading ||
-            availabilityLoading ||
-            (!hasActiveFilters && !showAllProducts && featuredLoading) ? (
+            {(loading && !(showFeatured && featuredProducts.length)) ||
+            (storesLoading && !selectedStoreId) ||
+            waitingForFeatured ? (
               <div className="catalogue-message qm-catalogue-message">
                 <span className="qm-loading-dot" aria-hidden="true" />
                 <p>Loading fresh products...</p>
               </div>
-            ) : error ? (
+            ) : error && !visibleProducts.length ? (
               <div className="catalogue-message error qm-catalogue-message">
                 <p>{error}</p>
                 <button
@@ -1085,20 +995,8 @@ function Home() {
                   Try Again
                 </button>
               </div>
-            ) : availabilityError ? (
-              <div className="catalogue-message error qm-catalogue-message">
-                <p>{availabilityError}</p>
-                <button
-                  type="button"
-                  className="qm-retry-button"
-                  onClick={() => {
-                    setAvailabilityError("");
-                    setAvailabilityByProductId({});
-                  }}
-                >
-                  Retry
-                </button>
-              </div>
+            ) : storeError ? (
+              <p className="catalogue-message">{storeError} Retry in the store selector above.</p>
             ) : visibleProducts.length > 0 ? (
               <div className="qm-smart-basket-scroller" ref={basketRef}>
                 <ProductGrid products={visibleProducts} />
@@ -1161,11 +1059,10 @@ function Home() {
       </main>
 
       <footer className="quickmart-footer qm-home-footer">
-        <div>
-          <strong>QuickMart</strong>
-          <span>Fresh groceries delivered to your doorstep.</span>
-        </div>
-        <span>© 2026 QuickMart. All rights reserved.</span>
+        <a href="#top" className="vb-footer-brand" aria-label="VillageBasket home, back to top">
+          <BrandLogo />
+        </a>
+        <span>© {new Date().getFullYear()} VillageBasket. All rights reserved.</span>
       </footer>
     </div>
   );

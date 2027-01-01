@@ -486,7 +486,7 @@ const downloadBulkTemplate = () => {
   const link = document.createElement("a");
 
   link.href = url;
-  link.download = "quickmart-products-template.csv";
+  link.download = "villagebasket-products-template.csv";
 
   document.body.appendChild(link);
   link.click();
@@ -1355,7 +1355,7 @@ function AdminProducts() {
                           updateField("brand", event.target.value)
                         }
                         maxLength={100}
-                        placeholder="e.g. QuickMart Select"
+                        placeholder="e.g. VillageBasket Select"
                       />
                     </label>
 
@@ -1506,7 +1506,7 @@ function AdminProducts() {
                     </div>
 
                     <p className="qm-products-form-hint">
-                      QuickMart uses GST-inclusive selling prices. Existing
+                      VillageBasket uses GST-inclusive selling prices. Existing
                       legacy products can be updated without assigning a GST
                       rate immediately.
                     </p>

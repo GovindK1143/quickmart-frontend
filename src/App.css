@@ -1503,6 +1503,7 @@ input {
 
   .cart-item-actions {
     grid-column: 1 / -1;
+    flex-wrap: wrap;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -1801,7 +1802,9 @@ input {
   object-fit: contain;
 }
 
-.cart-item-details {
+.cart-item-details,
+.checkout-item-details {
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 
@@ -1839,10 +1842,17 @@ input {
 .quantity-control {
   display: grid;
   grid-template-columns: 48px 58px 48px;
+  flex: none;
   height: 48px;
   overflow: hidden;
   border-radius: 9px;
   border: 1px solid var(--qm-primary);
+}
+
+.quantity-control button,
+.quantity-control span {
+  width: 100%;
+  height: 100%;
 }
 
 .quantity-control button {
@@ -2261,6 +2271,7 @@ input {
 
   .cart-item-actions {
     grid-column: 1 / -1;
+    flex-wrap: wrap;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -2275,7 +2286,7 @@ input {
 }
 
 /* =====================================================
-   QUICKMART PHASE 2 — CART AND CHECKOUT THEME
+   VILLAGEBASKET PHASE 2 — CART AND CHECKOUT THEME
    ===================================================== */
 
 .cart-page,
@@ -2384,4 +2395,45 @@ input {
 .place-order-button {
   width: 100%;
   justify-content: center;
+}
+
+@media (max-width: 520px) {
+  .cart-layout, .checkout-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cart-items-section, .cart-summary, .checkout-main-card, .checkout-summary-card {
+    padding: 16px;
+    min-width: 0;
+  }
+
+  .cart-item {
+    grid-template-columns: 64px minmax(0, 1fr);
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .cart-item-image {
+    width: 64px;
+    height: 64px;
+  }
+
+  .cart-item-details h3 {
+    font-size: 17px;
+  }
+
+  .cart-item-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+
+  .quantity-control {
+    grid-template-columns: 42px 44px 42px;
+    height: 44px;
+  }
+
+  .checkout-item {
+    gap: 12px;
+  }
 }

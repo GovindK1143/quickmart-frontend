@@ -345,7 +345,7 @@ function AdminDashboard() {
           </span>
 
           <div className="qm-admin-brand-copy">
-            <h1>QuickMart</h1>
+            <h1>VillageBasket</h1>
             <span>ADMIN CONSOLE</span>
           </div>
 
@@ -434,7 +434,7 @@ function AdminDashboard() {
 
             <div>
               <div className="qm-admin-breadcrumb">
-                QuickMart <ChevronRight size={14} /> Admin
+                VillageBasket <ChevronRight size={14} /> Admin
               </div>
 
               <h2>{activeItem.label}</h2>
@@ -824,7 +824,7 @@ function AdminDashboard() {
 
               <div className="qm-admin-module-notice">
                 This section is prepared for the next implementation stage. We
-                will connect it to the existing QuickMart backend APIs without
+                will connect it to the existing VillageBasket backend APIs without
                 duplicating business logic.
               </div>
 

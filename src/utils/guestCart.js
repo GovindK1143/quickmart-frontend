@@ -27,13 +27,20 @@ export const clearGuestCart = () => {
 export const addGuestCartItem = (product) => {
   const items = getGuestCartItems();
 
-  const existingItem = items.find((item) => item.productId === product.id);
+  const existingItem = items.find(
+    (item) => String(item.productId) === String(product.id),
+  );
 
+  const limit = Number(product.availableQuantity);
+  if (
+    !product.selectedStoreId ||
+    !product.availabilityLoaded ||
+    !Number.isFinite(limit) ||
+    (existingItem?.quantity ?? 0) + 1 > limit
+  ) {
+    throw new Error("This quantity is unavailable at the selected store.");
+  }
   if (existingItem) {
-    if (existingItem.quantity >= product.stock) {
-      throw new Error(`Only ${product.stock} items are available.`);
-    }
-
     existingItem.quantity += 1;
     existingItem.subtotal = existingItem.quantity * existingItem.sellingPrice;
   } else {
@@ -61,7 +68,7 @@ export const updateGuestCartItem = (productId, quantity) => {
   const items = getGuestCartItems();
 
   const updatedItems = items.map((item) => {
-    if (item.productId !== productId) {
+    if (String(item.productId) !== String(productId)) {
       return item;
     }
 
@@ -80,7 +87,9 @@ export const updateGuestCartItem = (productId, quantity) => {
 export const removeGuestCartItem = (productId) => {
   const items = getGuestCartItems();
 
-  const updatedItems = items.filter((item) => item.productId !== productId);
+  const updatedItems = items.filter(
+    (item) => String(item.productId) !== String(productId),
+  );
 
   saveGuestCartItems(updatedItems);
 

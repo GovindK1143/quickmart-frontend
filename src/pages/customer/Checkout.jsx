@@ -1,3 +1,5 @@
+import { brandLabel } from "../../brand";
+import { useCartAvailability } from "../../context/useStoreAvailability";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -43,7 +45,7 @@ function formatAddress(address) {
 }
 
 function Checkout() {
-  const { cart, loading, placeOrder } = useCart();
+  const { cart, loading, placeOrder, syncFailed, error, retrySync } = useCart();
 
   const {
     selectedStoreId,
@@ -52,6 +54,7 @@ function Checkout() {
     loading: storesLoading,
   } = useStoreLocation();
 
+  const { message: stockMessage, failed, retry } = useCartAvailability(selectedStoreId, cart.items);
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [addressesLoading, setAddressesLoading] = useState(true);
   const [addressLoadError, setAddressLoadError] = useState("");
@@ -231,7 +234,7 @@ function Checkout() {
   }, [addressRetry]);
 
   const handlePlaceOrder = async () => {
-    if (placingOrder || !cart.items?.length || paymentPending) {
+    if (placingOrder || syncFailed || stockMessage || !cart.items?.length || paymentPending) {
       return;
     }
 
@@ -262,7 +265,7 @@ function Checkout() {
       !Number.isInteger(Number(selectedStoreId)) ||
       Number(selectedStoreId) <= 0
     ) {
-      setCheckoutError("Please select an available QuickMart store.");
+      setCheckoutError("Please select an available VillageBasket store.");
       return;
     }
 
@@ -315,12 +318,19 @@ function Checkout() {
         </Link>
 
         <div className="checkout-heading">
-          <p className="section-eyebrow">QUICKMART CHECKOUT</p>
+          <p className="section-eyebrow">VILLAGEBASKET CHECKOUT</p>
           <h1>Checkout</h1>
           <p>Review your delivery address and order before placing it.</p>
         </div>
 
-        {orderResult && paymentStatus === "SUCCESS" ? (
+        {stockMessage && !paymentPending && paymentStatus !== "SUCCESS" && (
+          <p role="status">{stockMessage} {failed && <button type="button" onClick={retry}>Retry</button>}</p>
+        )}
+        {syncFailed ? (
+          <div className="cart-error" role="alert">
+            {error} <button type="button" onClick={retrySync}>Retry cart sync</button>
+          </div>
+        ) : orderResult && paymentStatus === "SUCCESS" ? (
           <div className="cart-empty" role="status">
             <div className="empty-cart-icon">
               <CheckCircle2 size={42} />
@@ -373,7 +383,7 @@ function Checkout() {
                 </div>
 
                 <span className="checkout-item-count">
-                  {cart.totalItems} items
+                  {cart.totalItems} {cart.totalItems === 1 ? "item" : "items"}
                 </span>
               </div>
 
@@ -381,12 +391,12 @@ function Checkout() {
                 {cart.items.map((item) => (
                   <div key={item.productId} className="checkout-item">
                     <div className="checkout-item-image">
-                      <img src={item.imageUrl} alt={item.productName} />
+                      <img src={item.imageUrl} alt={brandLabel(item.productName)} />
                     </div>
 
                     <div className="checkout-item-details">
-                      <strong>{item.productName}</strong>
-                      <span>{item.brand}</span>
+                      <strong>{brandLabel(item.productName)}</strong>
+                      <span>{brandLabel(item.brand)}</span>
                       <small>
                         {item.unit} × {item.quantity}
                       </small>
@@ -575,7 +585,7 @@ function Checkout() {
                 </div>
 
                 <p className="checkout-payment-demo-note">
-                  Payment is currently simulated by QuickMart. The selected
+                  Payment is currently simulated by VillageBasket. The selected
                   method is for display only; no real UPI, card or wallet
                   transaction will be initiated.
                 </p>
@@ -689,7 +699,7 @@ function Checkout() {
                     ) : (
                       <small>
                         GST details are temporarily unavailable. The final tax
-                        calculation will be verified by QuickMart.
+                        calculation will be verified by VillageBasket.
                       </small>
                     )}
                   </div>
@@ -732,6 +742,8 @@ function Checkout() {
                 onClick={handlePlaceOrder}
                 disabled={
                   placingOrder ||
+                  !!stockMessage ||
+                  storesLoading ||
                   cart.items.length === 0 ||
                   paymentPending ||
                   addressesLoading ||
@@ -754,7 +766,7 @@ function Checkout() {
               <p className="checkout-note">
                 {placingOrder
                   ? "Please wait while we submit your order. Do not refresh this page."
-                  : "Your order and payment status will be confirmed by QuickMart."}
+                  : "Your order and payment status will be confirmed by VillageBasket."}
               </p>
             </aside>
           </div>

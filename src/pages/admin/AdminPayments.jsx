@@ -273,7 +273,7 @@ function AdminPayments() {
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = `quickmart-payments-${new Date()
+    link.download = `villagebasket-payments-${new Date()
       .toISOString()
       .slice(0, 10)}.csv`;
 

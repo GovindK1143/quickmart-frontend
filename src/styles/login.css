@@ -1,5 +1,5 @@
 /* =========================================================
-   QUICKMART LOGIN PAGE AND MODAL
+   VILLAGEBASKET LOGIN PAGE AND MODAL
    Loaded by Login.jsx; modal styles are kept separate from shared header styles.
    ========================================================= */
 
@@ -8,7 +8,7 @@
    ========================================================= */
 
 .login-page {
-  min-height: calc(100vh - 160px);
+  min-height: 100vh;
   padding: 55px 24px;
   display: flex;
   justify-content: center;
@@ -36,42 +36,38 @@
 .login-brand-panel {
   background: linear-gradient(145deg, var(--qm-primary-hover), var(--qm-accent));
   color: var(--qm-white);
-  padding: 60px;
+  padding: clamp(30px, 4vw, 54px);
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
-.login-brand-icon {
-  width: 72px;
-  height: 72px;
-  border-radius: 20px;
+.auth-brand-link {
+  display: block;
+  width: min(100%, 268px);
+  margin-bottom: 22px;
+  border-radius: 14px;
+  padding: 6px;
   background: var(--qm-white);
-  color: var(--qm-accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 25px;
 }
-
-.login-eyebrow,
+.auth-brand-link:focus-visible {
+  outline: 3px solid var(--qm-white);
+  outline-offset: 4px;
+}
 .login-small-title {
   font-size: 12px;
   letter-spacing: 2px;
   font-weight: 800;
 }
 
-.login-eyebrow {
-  color: var(--qm-background);
-}
-
 .login-brand-panel h1 {
-  font-size: 42px;
+  font-size: clamp(28px, 3vw, 40px);
   line-height: 1.08;
   margin: 10px 0 20px;
 }
 
-.login-brand-panel > p:not(.login-eyebrow) {
+.auth-brand-copy p {
   max-width: 420px;
   line-height: 1.7;
   opacity: 0.9;
@@ -157,7 +153,8 @@
   background: transparent;
 }
 
-.login-submit-button {
+.login-submit-button,
+.register-submit {
   height: 52px;
   border: none;
   border-radius: 10px;
@@ -168,7 +165,8 @@
   cursor: pointer;
 }
 
-.login-submit-button:hover {
+.login-submit-button:hover,
+.register-submit:hover:not(:disabled) {
   background: var(--qm-primary);
 }
 
@@ -205,35 +203,23 @@
 }
 
 @media (max-width: 900px) {
-  .login-background-card {
-    grid-template-columns: 1fr;
+  .login-background-card,
+  .register-card {
+    grid-template-columns: minmax(0, 1fr);
   }
-
   .login-brand-panel {
-    padding: 40px;
+    padding: 14px 56px;
+    align-items: center;
   }
-
-  .login-card {
-    padding: 40px;
+  .auth-brand-copy { display: none; }
+  .auth-brand-link {
+    width: min(100%, 202px);
+    margin-bottom: 0;
+    padding: 3px;
   }
-}
-
-@media (max-width: 700px) {
-  .login-page {
-    padding: 25px 15px;
-  }
-
-  .login-brand-panel {
-    padding: 30px;
-  }
-
-  .login-brand-panel h1 {
-    font-size: 32px;
-  }
-
-  .login-card {
-    padding: 30px 22px;
-  }
+  .login-card { padding: 30px clamp(20px, 5vw, 45px); }
+  .login-page { padding: 20px 12px; }
+  .login-header h2 { font-size: 26px; }
 }
 
 /* =========================================================
@@ -249,7 +235,7 @@
   justify-content: center;
   padding: 24px;
   overflow-y: auto;
-  background: rgba(10, 25, 20, 0.62);
+  background: rgba(9, 24, 62, 0.62);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   animation: login-modal-fade-in 0.18s ease-out;
@@ -356,12 +342,8 @@
     border-radius: 16px;
   }
 
-  .login-modal-dialog .login-brand-panel {
-    display: none;
-  }
-
   .login-modal-dialog .login-card {
-    padding: 42px 24px 28px;
+    padding: 23px 20px 28px;
   }
 
   .login-modal-close {

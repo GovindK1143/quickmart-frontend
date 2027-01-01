@@ -75,13 +75,14 @@ export const createProductsBulk = async (products) => {
 /**
  * Fetch availability for a product at the selected store.
  */
-export const getStoreProductAvailability = async (storeId, productId) => {
+export const getStoreProductAvailability = async (storeId, productId, signal) => {
   if (!storeId || !productId) {
     throw new Error("Store ID and Product ID are required.");
   }
 
   const response = await apiClient.get(
     `/inventory/stores/${storeId}/products/${productId}/availability`,
+    { signal, timeout: 10000 },
   );
 
   return response.data;

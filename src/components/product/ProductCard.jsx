@@ -1,8 +1,6 @@
 import { useMemo, useState } from "react";
 import { Heart, Zap, Minus, Plus } from "lucide-react";
 import { useCart } from "../../context/useCart";
-import { useNavigate, useLocation } from "react-router-dom";
-import { useAuth } from "../../context/useAuth";
 
 function ProductCard({ product }) {
   const [imageError, setImageError] = useState(false);
@@ -10,10 +8,7 @@ function ProductCard({ product }) {
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState("");
   const [liked, setLiked] = useState(false);
-  const { cart, addProduct, updateItem, removeItem } = useCart();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { isAuthenticated } = useAuth();
+  const { cart, loading, addProduct, updateItem, removeItem } = useCart();
 
   const cartItem = useMemo(
     () =>
@@ -35,24 +30,19 @@ function ProductCard({ product }) {
 
   const isOutOfStock = availabilityLoaded && availableQuantity <= 0;
 
-  const canAddToCart = availabilityLoaded && availableQuantity > 0;
+  const canAddToCart =
+    !loading &&
+    !!product.selectedStoreId &&
+    availabilityLoaded &&
+    availableQuantity >= 1;
 
-  const isQuantityLimitReached = quantity >= availableQuantity;
+  const isQuantityLimitReached =
+    !canAddToCart || quantity + 1 > availableQuantity;
 
   const handleAddToCart = async () => {
     setError("");
 
-    if (!product.selectedStoreId) {
-      setError("Please select a store to check availability.");
-      return;
-    }
-
-    if (!isAuthenticated) {
-      navigate("/login", {
-        state: { backgroundLocation: location },
-      });
-      return;
-    }
+    if (!canAddToCart || isQuantityLimitReached) return;
 
     try {
       setAdding(true);
@@ -70,6 +60,7 @@ function ProductCard({ product }) {
 
   const handleIncrease = async () => {
     setError("");
+    if (isQuantityLimitReached) return;
 
     try {
       setUpdating(true);
@@ -118,7 +109,7 @@ function ProductCard({ product }) {
           <span className="smart-discount">{discountPercentage}% OFF</span>
         )}
 
-        {!imageError ? (
+        {product.imageUrl && !imageError ? (
           <img
             src={product.imageUrl}
             alt={product.name}
@@ -157,6 +148,8 @@ function ProductCard({ product }) {
           <p className="product-stock-unavailable">
             Select a store to check availability
           </p>
+        ) : product.availabilityFailed ? (
+          <p className="product-stock-unavailable">Stock unavailable</p>
         ) : !availabilityLoaded ? (
           <p className="product-stock-unavailable">Checking availability...</p>
         ) : isOutOfStock ? (
@@ -187,16 +180,16 @@ function ProductCard({ product }) {
               onClick={handleAddToCart}
             >
               {adding
-                ? "Adding..."
+                ? "Adding…"
                 : !product.selectedStoreId
                   ? "Select Store"
-                  : !availabilityLoaded
-                    ? "Checking..."
-                    : isOutOfStock
-                      ? "Out of Stock"
-                      : !isAuthenticated
-                        ? "Login to Add"
-                        : "Add"}
+                  : product.availabilityFailed
+                    ? "Unavailable"
+                    : !availabilityLoaded
+                      ? "Checking…"
+                      : isOutOfStock
+                        ? "Out of Stock"
+                        : "Add to cart"}
             </button>
           ) : (
             <div className="smart-quantity-control">
@@ -204,7 +197,7 @@ function ProductCard({ product }) {
                 type="button"
                 className="smart-quantity-button"
                 onClick={handleDecrease}
-                disabled={updating}
+                disabled={loading || updating}
                 aria-label="Decrease quantity"
               >
                 <Minus size={22} />

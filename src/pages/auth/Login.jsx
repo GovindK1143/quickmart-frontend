@@ -1,6 +1,7 @@
+import AuthBrand from "./AuthBrand";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LockKeyhole, Mail, ShoppingBasket, X } from "lucide-react";
+import { LockKeyhole, Mail, X } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
 import "../../styles/login.css";
 
@@ -80,44 +81,12 @@ function Login({ isModal = false, onClose }) {
 
   const loginCard = (
     <div className="login-background-card">
-      <div className="login-brand-panel">
-        <div className="login-brand-icon">
-          <ShoppingBasket size={42} />
-        </div>
-
-        <p className="login-eyebrow">QUICKMART</p>
-
-        <h1>
-          Fresh groceries.
-          <br />
-          Fast delivery.
-        </h1>
-
-        <p>
-          Shop your everyday essentials at great prices and get them delivered
-          to your doorstep.
-        </p>
-
-        <div className="login-feature">
-          <span>✓</span>
-          <span>Quality products</span>
-        </div>
-
-        <div className="login-feature">
-          <span>✓</span>
-          <span>Fast delivery</span>
-        </div>
-
-        <div className="login-feature">
-          <span>✓</span>
-          <span>Easy shopping</span>
-        </div>
-      </div>
+      <AuthBrand />
 
       <div className="login-card">
         <div className="login-header">
           <p className="login-small-title">CUSTOMER LOGIN</p>
-          <h2 id="login-title">Sign in to QuickMart</h2>
+          <h2 id="login-title">Sign in to VillageBasket</h2>
           <p>Continue shopping from where you left off.</p>
         </div>
 
@@ -179,14 +148,7 @@ function Login({ isModal = false, onClose }) {
           <Link
             to="/register"
             className="register-link register-link-button"
-            state={
-              isModal && location.state?.backgroundLocation
-                ? {
-                    backgroundLocation: location.state.backgroundLocation,
-                    authModalTransition: true,
-                  }
-                : undefined
-            }
+            state={location.state}
           >
             Create an account
           </Link>

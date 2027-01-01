@@ -1,3 +1,5 @@
+import { useCartAvailability } from "../../context/useStoreAvailability";
+import { useStoreLocation } from "../../context/StoreLocationContext";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import QuickMartHeader from "../../components/layout/QuickMartHeader";
 import { ArrowLeft, ShieldCheck, Truck } from "lucide-react";
@@ -11,7 +13,9 @@ function Cart() {
   const location = useLocation();
   const { user, loading: authLoading } = useAuth();
 
-  const { cart, loading, error, updateItem, removeItem, clearCart } = useCart();
+  const { cart, loading, error, updateItem, removeItem, clearCart, syncFailed, retrySync } = useCart();
+  const { selectedStoreId } = useStoreLocation();
+  const { stock, message, failed, retry } = useCartAvailability(selectedStoreId, cart.items);
 
   if (authLoading) {
     return (
@@ -77,7 +81,7 @@ function Cart() {
               Continue Shopping
             </Link>
 
-            <p className="section-eyebrow">QUICKMART</p>
+            <p className="section-eyebrow">VILLAGEBASKET</p>
 
             <h1>Your Shopping Cart</h1>
 
@@ -102,19 +106,24 @@ function Cart() {
           )}
         </div>
 
-        {error && <div className="cart-error">{error}</div>}
+        {error && <div className="cart-error" role="alert">{error}</div>}
+        {message && (
+          <p role="status">{message} {failed && <button type="button" onClick={retry}>Retry</button>}</p>
+        )}
 
         {loading ? (
           <div className="qm-message-card">
             <p>Loading your cart...</p>
           </div>
+        ) : syncFailed ? (
+          <button type="button" className="continue-shopping-button" onClick={retrySync}>Retry cart sync</button>
         ) : cart.items.length === 0 ? (
           <div className="cart-empty">
             <div className="empty-cart-icon">🛒</div>
 
             <h2>Your cart is empty</h2>
 
-            <p>Add products from QuickMart and they will appear here.</p>
+            <p>Add products from VillageBasket and they will appear here.</p>
 
             <Link to="/home" className="continue-shopping-button">
               Start Shopping
@@ -126,7 +135,7 @@ function Cart() {
               <section className="cart-items-section">
                 <div className="cart-section-heading">
                   <h2>Cart Items</h2>
-                  <span>{cart.totalItems} items</span>
+                  <span>{cart.totalItems} {cart.totalItems === 1 ? "item" : "items"}</span>
                 </div>
 
                 <div className="cart-items">
@@ -134,6 +143,7 @@ function Cart() {
                     <CartItem
                       key={item.productId}
                       item={item}
+                      available={stock[item.productId]?.availableQuantity}
                       onUpdate={handleUpdate}
                       onRemove={handleRemove}
                       disabled={loading}
@@ -163,7 +173,7 @@ function Cart() {
               <CartSummary
                 cart={cart}
                 onCheckout={handleCheckout}
-                checkoutDisabled={loading}
+                checkoutDisabled={loading || !!message}
               />
             </div>
           </>

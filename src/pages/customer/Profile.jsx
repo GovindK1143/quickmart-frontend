@@ -368,14 +368,14 @@ function Profile() {
   // Display the latest server profile, falling back to login context during loading.
   const profile = profilePreview ?? accountProfile;
 
-  const displayName = profile.name.trim() || "QuickMart Customer";
+  const displayName = profile.name.trim() || "VillageBasket Customer";
   const firstName = displayName.split(/\s+/)[0];
   const initials = displayName.charAt(0).toUpperCase() || "C";
 
   const sectionCopy = {
     overview: {
       title: "My Profile",
-      description: "Your QuickMart account, all in one place.",
+      description: "Your VillageBasket account, all in one place.",
     },
     personal: {
       title: "Personal information",
@@ -387,7 +387,7 @@ function Profile() {
     },
     security: {
       title: "Security",
-      description: "Keep your QuickMart account protected.",
+      description: "Keep your VillageBasket account protected.",
     },
   };
 
@@ -688,7 +688,7 @@ function Profile() {
     <div className="qm-profile-section-stack">
       <section className="qm-profile-welcome-panel">
         <div className="qm-profile-welcome-copy">
-          <span className="qm-profile-eyebrow">YOUR QUICKMART ACCOUNT</span>
+          <span className="qm-profile-eyebrow">YOUR VILLAGEBASKET ACCOUNT</span>
           <h2>Good to see you, {firstName}!</h2>
           <p>
             Keep your details up to date for a smoother grocery shopping and
@@ -1062,7 +1062,7 @@ function Profile() {
         <div className="qm-profile-note">
           <CircleHelp size={17} />
           <p>
-            Your profile is connected to your QuickMart account. Email and
+            Your profile is connected to your VillageBasket account. Email and
             mobile changes remain protected until verification is implemented.
           </p>
         </div>
@@ -1124,7 +1124,7 @@ function Profile() {
       <div className="qm-profile-preview-banner" role="status">
         <ShieldCheck size={17} />
         <span>
-          Address changes are saved to your QuickMart account after the server
+          Address changes are saved to your VillageBasket account after the server
           confirms them.
         </span>
       </div>
@@ -1438,7 +1438,7 @@ function Profile() {
               <MapPinned size={35} />
             </div>
             <h3>No saved addresses yet</h3>
-            <p>Add an address to make your next QuickMart checkout easier.</p>
+            <p>Add an address to make your next VillageBasket checkout easier.</p>
             <button
               type="button"
               className="qm-profile-button qm-profile-button-primary"
@@ -1469,7 +1469,7 @@ function Profile() {
           <h3>Your security comes first</h3>
           <p>
             Use a strong password and keep your sign-in details private.
-            Security updates are handled by the QuickMart Auth Service.
+            Security updates are handled by the VillageBasket Auth Service.
           </p>
         </div>
 
@@ -1670,7 +1670,7 @@ function Profile() {
       <div className="qm-profile-note">
         <CircleHelp size={17} />
         <p>
-          Password changes are handled by the QuickMart Auth Service after
+          Password changes are handled by the VillageBasket Auth Service after
           current-password verification. Login email changes require separate
           verification.
         </p>
@@ -1691,7 +1691,7 @@ function Profile() {
         </div>
         <div className="qm-profile-page-heading">
           <div>
-            <span className="qm-profile-eyebrow">QUICKMART ACCOUNT CENTER</span>
+            <span className="qm-profile-eyebrow">VILLAGEBASKET ACCOUNT CENTER</span>
             <h1>{sectionCopy[activeSection].title}</h1>
             <p>{sectionCopy[activeSection].description}</p>
           </div>
@@ -1702,7 +1702,7 @@ function Profile() {
 
         {profileLoading && (
           <div className="qm-profile-preview-banner" role="status">
-            Loading your QuickMart account details...
+            Loading your VillageBasket account details...
           </div>
         )}
 
@@ -1718,7 +1718,7 @@ function Profile() {
               <div className="qm-profile-avatar">{initials}</div>
               <div className="qm-profile-sidebar-user-copy">
                 <strong>{displayName}</strong>
-                <span>{profile.email || "QuickMart customer"}</span>
+                <span>{profile.email || "VillageBasket customer"}</span>
               </div>
               <span className="qm-profile-member-check">
                 <Check size={13} />
@@ -1758,7 +1758,7 @@ function Profile() {
               </span>
               <div>
                 <strong>Need help?</strong>
-                <p>We're here to help with your QuickMart account.</p>
+                <p>We're here to help with your VillageBasket account.</p>
               </div>
               <ArrowRight size={16} />
             </div>
@@ -1772,7 +1772,7 @@ function Profile() {
           </div>
         </div>
         <div className="qm-profile-footer-note">
-          <span>QuickMart</span>
+          <span>VillageBasket</span>
           <span>Fresh groceries. A simpler day.</span>
         </div>
       </main>

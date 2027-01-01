@@ -5,20 +5,17 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  Leaf,
   LoaderCircle,
   LockKeyhole,
   Mail,
   MapPin,
   Phone,
   ShieldCheck,
-  ShoppingBasket,
   UserRound,
-  Truck,
   X,
 } from "lucide-react";
 
-import QuickMartHeader from "../../components/layout/QuickMartHeader";
+import AuthBrand from "./AuthBrand";
 import { registerUser } from "../../services/authService";
 import "../../styles/register.css";
 
@@ -61,15 +58,7 @@ function Register({ isModal = false, onClose }) {
   const [errorMessage, setErrorMessage] = useState("");
   const [createdUser, setCreatedUser] = useState(null);
 
-  // Keep the original page behind the authentication popup.
-  // This state is passed between Registration and Login.
-  const loginLinkState =
-    isModal && location.state?.backgroundLocation
-      ? {
-          backgroundLocation: location.state.backgroundLocation,
-          authModalTransition: true,
-        }
-      : undefined;
+  const loginLinkState = location.state;
 
   // Give the registration popup the same keyboard and scroll
   // behavior as the Login popup.
@@ -147,56 +136,7 @@ function Register({ isModal = false, onClose }) {
   const registrationContent = (
     <main className="register-page">
       <div className="register-card">
-        <aside className="register-brand-panel">
-          <Link to="/home" className="register-brand-logo">
-            <ShoppingBasket size={29} strokeWidth={2.2} />
-            <span>QuickMart</span>
-          </Link>
-
-          <div className="register-brand-copy">
-            <span className="register-brand-eyebrow">
-              FRESHNESS AT YOUR DOORSTEP
-            </span>
-
-            <h1>
-              Good food.
-              <br />
-              Great days.
-              <br />
-              <span>Made easy.</span>
-            </h1>
-
-            <p>
-              Create your QuickMart account and enjoy a simpler, fresher grocery
-              shopping experience.
-            </p>
-          </div>
-
-          <div className="register-benefit">
-            <span className="register-benefit-icon">
-              <Truck size={22} />
-            </span>
-            <span>
-              <strong>Fast delivery</strong>
-              <small>Everyday essentials, made easy.</small>
-            </span>
-          </div>
-
-          <div className="register-benefit">
-            <span className="register-benefit-icon">
-              <Leaf size={22} />
-            </span>
-            <span>
-              <strong>Fresh choices</strong>
-              <small>Your favourites in one place.</small>
-            </span>
-          </div>
-
-          <div className="register-brand-footer">
-            <ShieldCheck size={17} />
-            Your account. Your shopping. Your QuickMart.
-          </div>
-        </aside>
+        <AuthBrand />
 
         <section className="register-form-panel">
           <Link to="/home" className="register-back-link">
@@ -210,7 +150,7 @@ function Register({ isModal = false, onClose }) {
                 <CheckCircle2 size={43} />
               </div>
 
-              <p className="register-eyebrow">WELCOME TO QUICKMART</p>
+              <p className="register-eyebrow">WELCOME TO VILLAGEBASKET</p>
 
               <h2 id="register-title">
                 Account created
@@ -233,14 +173,14 @@ function Register({ isModal = false, onClose }) {
               </Link>
 
               <p className="register-switch-copy">
-                Ready to shop? <Link to="/home">Explore QuickMart</Link>
+                Ready to shop? <Link to="/home">Explore VillageBasket</Link>
               </p>
             </div>
           ) : (
             <>
               <div className="register-heading">
                 <p className="register-eyebrow">
-                  YOUR QUICKMART JOURNEY STARTS HERE
+                  CUSTOMER REGISTRATION
                 </p>
 
                 <h2 id="register-title">Create your account</h2>
@@ -434,8 +374,7 @@ function Register({ isModal = false, onClose }) {
                 </div>
 
                 <p className="register-privacy-note">
-                  Your password is sent to QuickMart's authentication service
-                  and should never be shared.
+                  Keep your password private. We’ll never ask you to share it.
                 </p>
 
                 <button
@@ -513,7 +452,6 @@ function Register({ isModal = false, onClose }) {
   // Direct /register visits continue to show the full registration page.
   return (
     <div className="qm-page">
-      <QuickMartHeader />
       {registrationContent}
     </div>
   );

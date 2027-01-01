@@ -1,3 +1,4 @@
+import { brandLabel } from "../../brand";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -442,7 +443,7 @@ function OrderDetails() {
 
           <header className="qm-order-details-header">
             <div>
-              <p className="qm-order-eyebrow">QUICKMART ACCOUNT</p>
+              <p className="qm-order-eyebrow">VILLAGEBASKET ACCOUNT</p>
               <h1>Order Details</h1>
               <p>
                 Order #{order.orderId} · {formatDate(order.orderDate)}
@@ -596,7 +597,7 @@ function OrderDetails() {
 
                       <div className="qm-order-detail-product-info">
                         <strong>
-                          {item.productName || `Product #${item.productId}`}
+                          {brandLabel(item.productName) || `Product #${item.productId}`}
                         </strong>
                         <span>
                           {item.unitSnapshot || "Item"} · Qty {item.quantity}
@@ -659,7 +660,7 @@ function OrderDetails() {
                   <div className="qm-order-store-info">
                     <Store size={18} />
                     <span>
-                      Fulfilled by <strong>{order.storeNameSnapshot}</strong>
+                      Fulfilled by <strong>{brandLabel(order.storeNameSnapshot)}</strong>
                     </span>
                   </div>
                 )}
@@ -789,7 +790,7 @@ function OrderDetails() {
               <div className="qm-order-security-note">
                 <ShieldCheck size={18} />
                 <span>
-                  Your order information is securely stored by QuickMart.
+                  Your order information is securely stored by VillageBasket.
                 </span>
               </div>
             </aside>
