@@ -23,7 +23,7 @@
   overflow: hidden;
   border: 1px solid rgba(9, 49, 141, 0.08);
   border-radius: 24px;
-  background: #fff;
+  background: var(--qm-white);
   box-shadow: 0 20px 60px rgba(9, 49, 141, 0.11);
 }
 
@@ -43,8 +43,8 @@
       rgba(233, 239, 255, 0.16),
       transparent 35%
     ),
-    linear-gradient(145deg, #082771 0%, var(--qm-primary) 58%, #1648ac 100%);
-  color: #fff;
+    linear-gradient(145deg, var(--qm-primary-hover) 0%, var(--qm-primary) 58%, var(--qm-primary-hover) 100%);
+  color: var(--qm-white);
 }
 
 .register-brand-panel::after {
@@ -66,7 +66,7 @@
   align-items: center;
   align-self: flex-start;
   gap: 10px;
-  color: #fff;
+  color: var(--qm-white);
   text-decoration: none;
   font-size: 29px;
   font-weight: 850;
@@ -74,7 +74,7 @@
 }
 
 .register-brand-logo svg {
-  color: #ffe5f4;
+  color: var(--qm-accent-soft);
 }
 
 .register-brand-copy {
@@ -84,7 +84,7 @@
 }
 
 .register-brand-eyebrow {
-  color: #ffe5f4;
+  color: var(--qm-accent-soft);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.8px;
@@ -99,7 +99,7 @@
 }
 
 .register-brand-copy h1 span {
-  color: #ffe5f4;
+  color: var(--qm-accent-soft);
 }
 
 .register-brand-copy p {
@@ -128,7 +128,7 @@
   border: 1px solid rgba(255, 248, 232, 0.2);
   border-radius: 13px;
   background: rgba(255, 248, 232, 0.1);
-  color: #ffe5f4;
+  color: var(--qm-accent-soft);
 }
 
 .register-benefit strong,
@@ -163,7 +163,7 @@
 
 .register-brand-footer svg {
   flex: 0 0 auto;
-  color: #ffe5f4;
+  color: var(--qm-accent-soft);
 }
 
 /* Right form panel */
@@ -171,21 +171,21 @@
 .register-form-panel {
   min-width: 0;
   padding: 32px 45px 30px;
-  background: #fff;
+  background: var(--qm-white);
 }
 
 .register-back-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #667770;
+  color: var(--qm-muted);
   text-decoration: none;
   font-size: 13px;
   font-weight: 650;
 }
 
 .register-back-link:hover {
-  color: var(--qm-green);
+  color: var(--qm-accent);
 }
 
 .register-heading {
@@ -194,7 +194,7 @@
 
 .register-eyebrow {
   margin: 0 0 9px;
-  color: var(--qm-green);
+  color: var(--qm-accent);
   font-size: 10px;
   font-weight: 850;
   letter-spacing: 1.5px;
@@ -258,7 +258,7 @@
 }
 
 .register-optional {
-  color: #8a958f;
+  color: var(--qm-muted);
   font-size: 10px;
   font-weight: 600;
 }
@@ -274,7 +274,7 @@
   position: absolute;
   left: 13px;
   flex: 0 0 auto;
-  color: #7f958b;
+  color: var(--qm-muted);
   pointer-events: none;
 }
 
@@ -283,10 +283,10 @@
   min-width: 0;
   height: 47px;
   padding: 0 42px 0 42px;
-  border: 1px solid #e2e8e2;
+  border: 1px solid var(--qm-border);
   border-radius: 10px;
   outline: none;
-  background: #fcfdfb;
+  background: var(--qm-background);
   color: var(--qm-text);
   font-size: 12px;
   transition:
@@ -296,16 +296,16 @@
 }
 
 .register-input-wrap input::placeholder {
-  color: #a0aaa4;
+  color: var(--qm-muted);
 }
 
 .register-input-wrap input:hover {
-  border-color: #c6d6ca;
+  border-color: var(--qm-input-border);
 }
 
 .register-input-wrap input:focus {
-  border-color: var(--qm-green);
-  background: #fff;
+  border-color: var(--qm-accent);
+  background: var(--qm-white);
   box-shadow: 0 0 0 3px rgba(9, 49, 141, 0.09);
 }
 
@@ -320,13 +320,13 @@
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #71847b;
+  color: var(--qm-muted);
   cursor: pointer;
 }
 
 .register-password-toggle:hover {
-  background: var(--qm-green-light);
-  color: var(--qm-green);
+  background: var(--qm-primary-soft);
+  color: var(--qm-accent);
 }
 
 .register-field-hint {
@@ -337,7 +337,7 @@
 
 .register-privacy-note {
   margin: 0;
-  color: #7b8881;
+  color: var(--qm-muted);
   font-size: 11px;
   line-height: 1.65;
 }
@@ -352,9 +352,9 @@
   padding: 12px 18px;
   border: 0;
   border-radius: 10px;
-  background: linear-gradient(110deg, var(--qm-primary), #082771);
+  background: linear-gradient(110deg, var(--qm-primary), var(--qm-primary-hover));
   box-shadow: 0 8px 17px rgba(9, 49, 141, 0.15);
-  color: #fff;
+  color: var(--qm-white);
   text-align: center;
   text-decoration: none;
   font-size: 13px;
@@ -397,14 +397,14 @@
 
 .register-switch-copy {
   margin: 21px 0 0;
-  color: #75827b;
+  color: var(--qm-muted);
   text-align: center;
   font-size: 12px;
   line-height: 1.6;
 }
 
 .register-switch-copy a {
-  color: var(--qm-green);
+  color: var(--qm-accent);
   font-weight: 800;
   text-decoration: none;
 }
@@ -419,14 +419,14 @@
   justify-content: center;
   gap: 7px;
   margin: 21px 0 0;
-  color: #89948e;
+  color: var(--qm-muted);
   font-size: 10px;
   line-height: 1.6;
 }
 
 .register-bottom-note svg {
   flex: 0 0 auto;
-  color: var(--qm-green);
+  color: var(--qm-accent);
 }
 
 /* Account created successfully */
@@ -447,8 +447,8 @@
   height: 82px;
   margin-bottom: 28px;
   border-radius: 24px;
-  background: var(--qm-green-light);
-  color: var(--qm-green);
+  background: var(--qm-primary-soft);
+  color: var(--qm-accent);
 }
 
 .register-success h2 {
@@ -458,7 +458,7 @@
 .register-success-copy {
   max-width: 390px;
   margin: 18px 0 27px;
-  color: #718078;
+  color: var(--qm-muted);
   font-size: 14px;
   line-height: 1.8;
 }
@@ -601,10 +601,10 @@
   min-height: 32px;
   margin-left: 5px;
   padding: 5px 12px;
-  border: 1px solid #dbe2ea;
+  border: 1px solid var(--qm-border);
   border-radius: 8px;
-  background: var(--qm-cream);
-  color: var(--qm-green-deep);
+  background: var(--qm-white);
+  color: var(--qm-primary-hover);
   text-decoration: none;
   font-weight: 800;
   transition:
@@ -614,8 +614,8 @@
 }
 
 .register-switch-copy a:hover {
-  background: var(--qm-green);
-  color: #fff;
+  background: var(--qm-accent);
+  color: var(--qm-white);
   transform: translateY(-1px);
 }
 

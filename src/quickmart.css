@@ -1,0 +1,21 @@
+/* QuickMart palette shared by the customer and employee applications. */
+:root {
+  --qm-primary: #09318D;
+  --qm-white: #FFFFFF;
+  --qm-accent: #E91E8C;
+  --qm-success: #16A34A;
+  --qm-background: #F8FAFC;
+
+  --qm-text: #14264B;
+  --qm-body: #425474;
+  --qm-muted: #60708A;
+  --qm-border: #E1E7F0;
+  --qm-input-border: #D5DEEC;
+  --qm-primary-hover: #07266E;
+  --qm-accent-hover: #C91675;
+  --qm-success-text: #126736;
+  --qm-primary-soft: color-mix(in srgb, var(--qm-primary) 7%, var(--qm-white));
+  --qm-accent-soft: color-mix(in srgb, var(--qm-accent) 8%, var(--qm-white));
+  --qm-success-soft: color-mix(in srgb, var(--qm-success) 9%, var(--qm-white));
+  --qm-focus: color-mix(in srgb, var(--qm-primary) 15%, transparent);
+}
