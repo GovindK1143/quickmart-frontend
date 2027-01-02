@@ -4,14 +4,12 @@ import { Link } from "react-router-dom";
 import {
   AlertCircle,
   ArrowRight,
-  CalendarDays,
+  ChevronRight,
   CheckCircle2,
   Clock3,
-  MapPin,
   Package,
   RefreshCw,
   ShoppingBag,
-  XCircle,
 } from "lucide-react";
 import QuickMartHeader from "../../components/layout/QuickMartHeader";
 import { useAuth } from "../../context/useAuth";
@@ -47,80 +45,19 @@ const formatDate = (value) => {
   }).format(date);
 };
 
-const formatDeliveryAddress = (order) => {
-  const landmark = String(order.deliveryLandmark ?? "")
-    .trim()
-    .replace(/^near\s+/i, "");
-
-  const parts = [
-    [order.deliveryHouseFlat, order.deliveryStreetArea]
-      .filter(Boolean)
-      .join(", "),
-    [order.deliveryCity, order.deliveryState].filter(Boolean).join(", "),
-    order.deliveryPincode ? `PIN ${order.deliveryPincode}` : "",
-    landmark ? `Near ${landmark}` : "",
-  ];
-
-  return parts.filter(Boolean).join(", ");
-};
-
-const hasDeliveryAddress = (order) =>
-  order.deliveryAddressId != null ||
-  [
-    order.deliveryAddressLabel,
-    order.deliveryRecipientName,
-    order.deliveryMobile,
-    order.deliveryHouseFlat,
-    order.deliveryStreetArea,
-    order.deliveryCity,
-    order.deliveryState,
-    order.deliveryPincode,
-    order.deliveryLandmark,
-  ].some((value) => typeof value === "string" && value.trim() !== "");
-
 const normalizeStatus = (value) =>
   String(value || "PENDING")
     .trim()
     .toUpperCase();
 
-const getOrderStatusLabel = (status) => {
-  switch (normalizeStatus(status)) {
-    case "CONFIRMED":
-      return "Confirmed";
-    case "CANCELLED":
-      return "Cancelled";
-    case "DELIVERED":
-      return "Delivered";
-    case "SHIPPED":
-      return "Shipped";
-    default:
-      return "Processing";
-  }
+const filters = {
+  "All Orders": [],
+  Pending: ["PENDING"],
+  Confirmed: ["CONFIRMED", "PROCESSING", "READY_FOR_PICKUP"],
+  "Out for delivery": ["SHIPPED", "OUT_FOR_DELIVERY"],
+  Delivered: ["DELIVERED"],
+  Cancelled: ["CANCELLED"],
 };
-
-const getOrderStatusClass = (status) => {
-  switch (normalizeStatus(status)) {
-    case "CONFIRMED":
-    case "DELIVERED":
-      return "success";
-    case "CANCELLED":
-      return "danger";
-    default:
-      return "pending";
-  }
-};
-
-const getPaymentStatusClass = (status) => {
-  switch (normalizeStatus(status)) {
-    case "SUCCESS":
-      return "success";
-    case "FAILED":
-      return "danger";
-    default:
-      return "pending";
-  }
-};
-
 function getErrorMessage(error, fallback) {
   return (
     error.response?.data?.message ||
@@ -131,6 +68,7 @@ function getErrorMessage(error, fallback) {
 }
 
 function Orders() {
+  const [filter, setFilter] = useState("All Orders");
   const { user, loading: authLoading } = useAuth();
 
   const userId = user?.userId ?? user?.id;
@@ -525,7 +463,27 @@ function Orders() {
             </section>
           ) : (
             <section className="qm-orders-list" aria-label="Order history">
+              <nav className="vb-tabs" aria-label="Filter orders">
+                {Object.keys(filters).map((label) => (
+                  <button
+                    key={label}
+                    aria-pressed={filter === label}
+                    onClick={() => setFilter(label)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </nav>
+              {filters[filter].length > 0 &&
+                !orders.some((o) =>
+                  filters[filter].includes(normalizeStatus(o.orderStatus)),
+                ) && <p role="status">No orders in this category.</p>}
               {orders.map((order) => {
+                if (
+                  filters[filter].length &&
+                  !filters[filter].includes(normalizeStatus(order.orderStatus))
+                )
+                  return null;
                 const items = Array.isArray(order.items) ? order.items : [];
 
                 const paymentStatus = normalizeStatus(order.paymentStatus);
@@ -537,193 +495,45 @@ function Orders() {
                   (paymentStatus === "FAILED" && orderStatus === "CANCELLED");
 
                 return (
-                  <article className="qm-order-card" key={order.orderId}>
-                    <div className="qm-order-card-header">
-                      <div className="qm-order-identity">
-                        <div className="qm-order-icon">
-                          <Package size={22} />
-                        </div>
-
-                        <div>
-                          <h2>Order #{order.orderId}</h2>
-                          <p>
-                            <CalendarDays size={15} />
-                            {formatDate(order.orderDate)}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="qm-order-badges">
-                        <span
-                          className={`qm-order-badge ${getOrderStatusClass(
-                            orderStatus,
-                          )}`}
-                        >
-                          {getOrderStatusLabel(orderStatus)}
-                        </span>
-
-                        <span
-                          className={`qm-order-badge ${getPaymentStatusClass(
-                            paymentStatus,
-                          )}`}
-                        >
-                          Payment {paymentStatus.toLowerCase()}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="qm-order-items">
-                      {items.map((item, index) => (
-                        <div
-                          className="qm-order-item"
-                          key={item.itemId ?? `${item.productId}-${index}`}
-                        >
-                          <div className="qm-order-item-icon">
-                            <ShoppingBag size={19} />
-                          </div>
-
-                          <div className="qm-order-item-details">
-                            <strong>
-                              {brandLabel(item.productName) || `Product #${item.productId}`}
-                            </strong>
-
-                            <span>
-                              {item.quantity} × {formatCurrency(item.unitPrice)}
-                              {item.gstRateSnapshot != null
-                                ? ` · GST ${Number(item.gstRateSnapshot)}%`
-                                : ""}
-                            </span>
-                          </div>
-
-                          <strong className="qm-order-item-subtotal">
-                            {formatCurrency(item.subtotal)}
-                          </strong>
-                        </div>
-                      ))}
-                    </div>
-
-                    {(order.totalTaxableAmount != null ||
-                      order.totalTaxAmount != null) && (
-                      <section
-                        className="qm-order-tax-summary"
-                        aria-label={`GST summary for order ${order.orderId}`}
-                      >
-                        <h3>GST Summary</h3>
-                        <div>
-                          <span>Taxable value</span>
-                          <strong>
-                            {formatCurrency(order.totalTaxableAmount)}
-                          </strong>
-                        </div>
-                        <div>
-                          <span>CGST</span>
-                          <strong>{formatCurrency(order.cgstAmount)}</strong>
-                        </div>
-                        <div>
-                          <span>SGST</span>
-                          <strong>{formatCurrency(order.sgstAmount)}</strong>
-                        </div>
-                        <div>
-                          <span>IGST</span>
-                          <strong>{formatCurrency(order.igstAmount)}</strong>
-                        </div>
-                        <div className="qm-order-tax-total">
-                          <span>Total GST</span>
-                          <strong>
-                            {formatCurrency(order.totalTaxAmount)}
-                          </strong>
-                        </div>
-                      </section>
-                    )}
-
-                    <section
-                      className="qm-order-delivery"
-                      aria-label={`Delivery address for order ${order.orderId}`}
-                    >
-                      <div className="qm-order-delivery-heading">
-                        <MapPin size={18} />
-                        <strong>Delivery address</strong>
-
-                        {order.deliveryAddressLabel && (
-                          <span className="qm-order-delivery-label">
-                            {order.deliveryAddressLabel}
-                          </span>
-                        )}
-                      </div>
-
-                      {hasDeliveryAddress(order) ? (
-                        <div className="qm-order-delivery-details">
-                          {order.deliveryRecipientName && (
-                            <strong>{order.deliveryRecipientName}</strong>
-                          )}
-
-                          {order.deliveryMobile && (
-                            <span>{order.deliveryMobile}</span>
-                          )}
-
-                          <p>
-                            {formatDeliveryAddress(order) ||
-                              "Additional address details unavailable."}
-                          </p>
-                        </div>
+                  <article className="vb-order-row" key={order.orderId}>
+                    <Link to={"/orders/" + order.orderId}>
+                      {items[0]?.imageUrl ? (
+                        <img src={items[0].imageUrl} alt="" />
                       ) : (
-                        <p className="qm-order-delivery-unavailable">
-                          Delivery address wasn't recorded for this order.
-                        </p>
+                        <Package size={30} />
                       )}
-                    </section>
-
-                    <footer className="qm-order-card-footer">
-                      <div className="qm-order-total">
-                        <span>Total amount</span>
-                        <strong>{formatCurrency(order.totalAmount)}</strong>
+                      <div>
+                        <strong>Order #{order.orderId}</strong>
+                        <small>{formatDate(order.orderDate)}</small>
+                        {items.length > 0 && (
+                          <small>
+                            {brandLabel(items[0].productName)}
+                            {items.length > 1
+                              ? " + " + (items.length - 1) + " more"
+                              : ""}
+                          </small>
+                        )}
                       </div>
-
-                      <div className="qm-order-actions">
-                        <Link
-                          to={`/orders/${order.orderId}`}
-                          className="qm-orders-details-btn"
+                      <b>{formatCurrency(order.totalAmount)}</b>
+                      <span className={"vb-status " + orderStatus}>
+                        {orderStatus.toLowerCase().replaceAll("_", " ")}
+                      </span>
+                      <ChevronRight />
+                    </Link>
+                    {canRetry && (
+                      <div className="vb-retry">
+                        Payment {paymentStatus.toLowerCase()}
+                        <button
+                          className="qm-orders-retry-btn"
+                          disabled={retryingOrderId != null}
+                          onClick={() => handleRetryPayment(order)}
                         >
-                          <Package size={16} />
-                          View Details
-                        </Link>
-                        {canRetry && (
-                          <button
-                            type="button"
-                            className="qm-orders-retry-btn"
-                            onClick={() => handleRetryPayment(order)}
-                            disabled={retryingOrderId != null}
-                          >
-                            <RefreshCw
-                              size={16}
-                              className={
-                                retryingOrderId === order.orderId
-                                  ? "qm-orders-spinning"
-                                  : ""
-                              }
-                            />
-
-                            {retryingOrderId === order.orderId
-                              ? "Retrying Payment..."
-                              : "Retry Payment"}
-                          </button>
-                        )}
-
-                        {paymentStatus === "SUCCESS" && (
-                          <span className="qm-orders-payment-success">
-                            <CheckCircle2 size={17} />
-                            Payment received
-                          </span>
-                        )}
-
-                        {paymentStatus === "FAILED" && (
-                          <span className="qm-orders-payment-failed">
-                            <XCircle size={17} />
-                            Payment failed
-                          </span>
-                        )}
+                          {retryingOrderId === order.orderId
+                            ? "Retrying…"
+                            : "Retry payment"}
+                        </button>
                       </div>
-                    </footer>
+                    )}
                   </article>
                 );
               })}

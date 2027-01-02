@@ -1,5 +1,7 @@
+import { savedIds, savedKey } from "../../saved";
+import { useAuth } from "../../context/useAuth";
 import { useMemo, useState } from "react";
-import { Heart, Zap, Minus, Plus } from "lucide-react";
+import { Heart, Minus, Plus } from "lucide-react";
 import { useCart } from "../../context/useCart";
 
 function ProductCard({ product }) {
@@ -7,7 +9,22 @@ function ProductCard({ product }) {
   const [adding, setAdding] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState("");
-  const [liked, setLiked] = useState(false);
+  const key = savedKey(useAuth().user);
+  const id = String(product.id);
+  const [lastLike, setLastLike] = useState(null);
+  const liked = lastLike?.key === key ? lastLike.value : savedIds(key).has(id);
+  function toggleSaved() {
+    const ids = savedIds(key);
+    if (liked) ids.delete(id);
+    else ids.add(id);
+    try {
+      localStorage.setItem(key, JSON.stringify([...ids]));
+      setLastLike({ key, value: !liked });
+      window.dispatchEvent(new Event("vb-saved"));
+    } catch {
+      setError("Unable to save on this device.");
+    }
+  }
   const { cart, loading, addProduct, updateItem, removeItem } = useCart();
 
   const cartItem = useMemo(
@@ -122,11 +139,6 @@ function ProductCard({ product }) {
             <small>Fresh</small>
           </div>
         )}
-
-        <div className="delivery-badge">
-          <Zap size={14} fill="currentColor" />
-          10 MINS
-        </div>
       </div>
 
       <div className="smart-product-content">
@@ -136,7 +148,6 @@ function ProductCard({ product }) {
 
         <div className="product-unit-selector">
           <span>{product.unit}</span>
-          <span>⌄</span>
         </div>
 
         <div className="smart-price-row">
@@ -166,8 +177,9 @@ function ProductCard({ product }) {
           <button
             type="button"
             className={liked ? "wishlist-button liked" : "wishlist-button"}
-            onClick={() => setLiked(!liked)}
-            aria-label="Add to wishlist"
+            onClick={toggleSaved}
+            aria-pressed={liked}
+            aria-label={(liked ? "Unsave " : "Save ") + product.name}
           >
             <Heart size={23} fill={liked ? "currentColor" : "none"} />
           </button>

@@ -1,384 +1,239 @@
 import BrandLogo from "../BrandLogo";
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Search,
   MapPin,
   ShoppingCart,
   ChevronDown,
-  ChevronRight,
-  UserRoundPen,
+  Menu,
+  UserRound,
 } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
 import { useCart } from "../../context/useCart";
 import "../../styles/quickmart-home.css";
 import { useStoreLocation } from "../../context/StoreLocationContext";
 
-const DEFAULT_CATEGORIES = [
+const defaults = [
   "Fruits & Vegetables",
   "Dairy & Bakery",
+  "Daily Staples",
+  "Snacks Store",
   "Beverages",
-  "Atta, Rice & Dal",
-  "Snacks & Munchies",
+  "Cleaning & Household",
   "Beauty & Hygiene",
-  "Household",
-  "Flour",
-  "Cooking",
 ];
-
-function QuickMartHeader({
-  searchText = "",
+function categoryLink(name) {
+  const slug = name
+    .toLowerCase()
+    .trim()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return "/category/" + slug + "?name=" + encodeURIComponent(name);
+}
+export default function QuickMartHeader({
+  searchText,
   onSearchChange,
-  categories = DEFAULT_CATEGORIES,
-  selectedCategory = "",
-  onCategoryClick,
+  categories = [],
 }) {
-  const navigate = useNavigate();
-  const { user, logout } = useAuth();
-  const { cart } = useCart();
+  const navigate = useNavigate(),
+    location = useLocation();
+  const { user, logout } = useAuth(),
+    { cart } = useCart();
   const {
     stores,
-    selectedStoreId,
-    loading: storesLoading,
-    error: storeError,
-    selectStore,
     selectedStore,
+    selectedStoreId,
+    loading,
+    error,
     refreshStores,
+    selectStore,
   } = useStoreLocation();
-
-  const location = useLocation();
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
-  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
-
-  const userMenuRef = useRef(null);
-  const categoryMenuRef = useRef(null);
-  const moreMenuRef = useRef(null);
-
-  const availableCategories = [
-    ...new Set(
-      categories.filter(
-        (category) => typeof category === "string" && category.trim() !== "",
-      ),
-    ),
-  ];
-
-  const visibleCategories = availableCategories.slice(0, 5);
-  const moreCategories = availableCategories.slice(5);
-
+  const [query, setQuery] = useState("");
+  const [menu, setMenu] = useState("");
+  const ref = useRef(null);
   useEffect(() => {
-    const handleDocumentClick = (event) => {
-      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
-        setUserMenuOpen(false);
-      }
-
+    function close(e) {
       if (
-        categoryMenuRef.current &&
-        !categoryMenuRef.current.contains(event.target)
-      ) {
-        setCategoryMenuOpen(false);
-      }
-
-      if (moreMenuRef.current && !moreMenuRef.current.contains(event.target)) {
-        setMoreMenuOpen(false);
-      }
-    };
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setUserMenuOpen(false);
-        setCategoryMenuOpen(false);
-        setMoreMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleDocumentClick);
-    document.addEventListener("keydown", handleKeyDown);
-
+        e.key === "Escape" ||
+        (e.type === "pointerdown" && !ref.current?.contains(e.target))
+      )
+        setMenu("");
+    }
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
     return () => {
-      document.removeEventListener("mousedown", handleDocumentClick);
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
     };
   }, []);
-
-  const handleLogout = () => {
-    setUserMenuOpen(false);
-    // Navigate away from protected pages first.
-    navigate("/home", { replace: true });
-
-    // Clear the authentication state.
-    logout();
-  };
-
-  const handleCategory = (category) => {
-    setUserMenuOpen(false);
-    setCategoryMenuOpen(false);
-    setMoreMenuOpen(false);
-
-    if (onCategoryClick) {
-      onCategoryClick(category);
-      return;
-    }
-
-    navigate(category ? "/category/" + encodeURIComponent(category.toLowerCase().replaceAll(" ", "-")) +
-      "?name=" + encodeURIComponent(category) : "/category/all");
-  };
-
+  const choices = [
+    ...new Map(
+      (categories.length ? categories : defaults)
+        .filter((c) => typeof c === "string" && c.trim())
+        .map((c) => [categoryLink(c).split("?")[0], c]),
+    ).values(),
+  ];
+  function search(e) {
+    e.preventDefault();
+    const term = (searchText ?? query).trim();
+    if (onSearchChange)
+      document
+        .querySelector("#smart-basket,.qm-category-title-row")
+        ?.scrollIntoView();
+    else navigate("/category/all?q=" + encodeURIComponent(term));
+  }
+  const name = selectedStore?.storeName?.replace(/^VillageBasket\s+/i, "");
   return (
-    <div className="qm-sticky-header-shell">
-      <header className="quickmart-header">
-        <div className="quickmart-header-inner">
-          <Link to="/home" className="quickmart-logo" aria-label="VillageBasket home">
-            <BrandLogo />
-          </Link>
-
-          <label className="quickmart-search">
-            <Search size={22} aria-hidden="true" />
-            <input
-              type="search"
-              aria-label="Search products"
-              placeholder="Search for products, brands and more..."
-              value={searchText}
-              onChange={(event) => onSearchChange?.(event.target.value)}
-            />
+    <header
+      ref={ref}
+      className="vb-header"
+      onClick={(e) => {
+        if (e.target.closest("a")) setMenu("");
+      }}
+    >
+      <div className="vb-top">
+        <Link
+          className="vb-shop-logo"
+          to="/home"
+          aria-label="VillageBasket home"
+        >
+          <BrandLogo />
+        </Link>
+        <form role="search" onSubmit={search} className="vb-search">
+          <input
+            type="search"
+            aria-label="Search products"
+            placeholder="Search for products, brands and more…"
+            value={searchText ?? query}
+            onChange={(e) => (onSearchChange ?? setQuery)(e.target.value)}
+          />
+          <button aria-label="Search">
+            <Search />
+          </button>
+        </form>
+        {error ? (
+          <button className="store-retry" onClick={refreshStores} title={error}>
+            Retry stores
+          </button>
+        ) : (
+          <label className="vb-store">
+            <MapPin />
+            <span>
+              Deliver to<strong>{name || "Loading stores…"}</strong>
+            </span>
+            <ChevronDown size={16} />
+            <select
+              className="qm-store-selector"
+              aria-label="Select delivery store"
+              value={selectedStoreId ?? ""}
+              aria-busy={loading}
+              disabled={!stores.length}
+              onChange={(e) => selectStore(e.target.value)}
+            >
+              {!stores.length && <option value="">Loading stores…</option>}
+              {stores.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.storeName}
+                  {s.city && !s.storeName?.includes(s.city)
+                    ? " · " + s.city
+                    : ""}
+                </option>
+              ))}
+            </select>
           </label>
-
-          {storeError ? (
-            <button type="button" className="delivery-box store-retry" onClick={refreshStores}>
-              <span role="alert">{storeError}</span> <strong>Retry</strong>
-            </button>
-          ) : (
-            <label className="delivery-box">
-              <MapPin size={20} aria-hidden="true" />
-              <span className="qm-delivery-copy">
-                <strong>Delivery from store</strong>
-                <span>{selectedStore?.storeName || "Loading stores…"}</span>
-              </span>
-              <ChevronDown size={18} aria-hidden="true" />
-              <select
-                className="qm-store-selector"
-                aria-label="Select delivery store"
-                aria-busy={storesLoading}
-                value={selectedStoreId ?? ""}
-                onChange={(event) => selectStore(event.target.value)}
-                disabled={!stores.length}
-              >
-                {!stores.length && <option value="">Loading stores…</option>}
-                {stores.map((store) => (
-                  <option key={store.id} value={store.id}>
-                    {store.storeName}{store.city && !store.storeName?.includes(store.city) ? " · " + store.city : ""}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-
-          {user ? (
-            <div className="customer-user-menu" ref={userMenuRef}>
-              <button
-                type="button"
-                className="customer-user-trigger"
-                onClick={() => setUserMenuOpen((previous) => !previous)}
-                aria-expanded={userMenuOpen}
-                aria-haspopup="menu"
-              >
-                <span className="qm-user-avatar" aria-hidden="true">
-                  {(user.name?.trim()?.[0] || "C").toUpperCase()}
-                </span>
-                <span className="customer-user-text">
-                  <span className="customer-user-label">Welcome</span>
-                  <strong>Hi, {user.name?.split(" ")[0] || "Customer"}</strong>
-                </span>
-                <ChevronDown
-                  size={20}
-                  className={
-                    userMenuOpen
-                      ? "customer-user-chevron open"
-                      : "customer-user-chevron"
-                  }
-                />
-              </button>
-
-              {userMenuOpen && (
-                <div className="customer-user-dropdown" role="menu">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setUserMenuOpen(false);
-                      navigate("/home");
-                    }}
-                  >
-                    Home
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className={location.pathname === "/profile" ? "active" : ""}
-                    onClick={() => {
-                      setUserMenuOpen(false);
-                      navigate("/profile");
-                    }}
-                  >
-                    <UserRoundPen size={16} aria-hidden="true" />
-                    My Profile
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setUserMenuOpen(false);
-                      navigate("/orders");
-                    }}
-                  >
-                    My Orders
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="customer-logout-button"
-                    onClick={handleLogout}
-                  >
-                    Logout
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <Link
-              to="/login"
-              state={{ backgroundLocation: location }}
-              className="login-header-button"
-            >
-              Login / Sign Up
-            </Link>
-          )}
-
-          <Link
-            to="/cart"
-            className="header-cart-button"
-            aria-label={`Shopping cart, ${cart.totalItems || 0} ${cart.totalItems === 1 ? "item" : "items"}`}
-          >
-            <ShoppingCart size={29} />
-            {cart.totalItems > 0 && (
-              <span className="header-cart-count">{cart.totalItems}</span>
-            )}
-          </Link>
-        </div>
-      </header>
-
-      <nav className="category-navigation" aria-label="Shop categories">
-        <div className="category-navigation-inner">
-          {/* Shop by Category dropdown */}
-          <div className="shop-category-menu-wrap" ref={categoryMenuRef}>
+        )}
+        {user ? (
+          <div className="vb-dropdown">
             <button
-              type="button"
-              className="shop-category-button"
-              aria-expanded={categoryMenuOpen}
-              aria-haspopup="menu"
-              onClick={() => {
-                setCategoryMenuOpen((previous) => !previous);
-                setMoreMenuOpen(false);
-              }}
+              className="vb-account"
+              aria-label="Account menu"
+              aria-expanded={menu === "account"}
+              onClick={() => setMenu(menu === "account" ? "" : "account")}
             >
-              Shop by Category
-              <ChevronDown
-                size={18}
-                className={categoryMenuOpen ? "category-chevron-open" : ""}
-              />
+              <UserRound />
             </button>
-
-            {categoryMenuOpen && (
-              <div className="category-dropdown" role="menu">
-                <button
-                  type="button"
-                  role="menuitem"
-                  className={`category-dropdown-item ${
-                    !selectedCategory ? "active" : ""
-                  }`}
-                  onClick={() => handleCategory("")}
-                >
-                  All Products
-                </button>
-
-                {availableCategories.map((category) => (
-                  <button
-                    key={category}
-                    type="button"
-                    role="menuitem"
-                    className={`category-dropdown-item ${
-                      selectedCategory === category ? "active" : ""
-                    }`}
-                    onClick={() => handleCategory(category)}
-                  >
-                    {category}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Main navigation: first five categories */}
-          <div className="category-links">
-            {visibleCategories.map((category) => (
-              <button
-                key={category}
-                type="button"
-                className={
-                  selectedCategory === category
-                    ? "category-link active"
-                    : "category-link"
-                }
-                onClick={() => handleCategory(category)}
+            {menu === "account" && (
+              <div
+                className="vb-menu"
+                onClick={(event) => {
+                  if (event.target.closest("a")) setMenu("");
+                }}
               >
-                {category}
-              </button>
-            ))}
-
-            {/* More dropdown: remaining categories */}
-            {moreCategories.length > 0 && (
-              <div className="category-more-wrap" ref={moreMenuRef}>
+                <strong>{user.name}</strong>
+                <Link to="/profile">My Profile</Link>
+                <Link to="/orders">My Orders</Link>
+                <Link to="/category/saved?name=Saved%20items">Saved items</Link>
                 <button
-                  type="button"
-                  className="category-more"
-                  aria-expanded={moreMenuOpen}
-                  aria-haspopup="menu"
                   onClick={() => {
-                    setMoreMenuOpen((previous) => !previous);
-                    setCategoryMenuOpen(false);
+                    setMenu("");
+                    navigate("/home", { replace: true });
+                    logout();
                   }}
                 >
-                  More
-                  <ChevronRight size={18} />
+                  Sign out
                 </button>
-
-                {moreMenuOpen && (
-                  <div
-                    className="category-dropdown category-dropdown-right"
-                    role="menu"
-                  >
-                    {moreCategories.map((category) => (
-                      <button
-                        key={category}
-                        type="button"
-                        role="menuitem"
-                        className={`category-dropdown-item ${
-                          selectedCategory === category ? "active" : ""
-                        }`}
-                        onClick={() => handleCategory(category)}
-                      >
-                        {category}
-                      </button>
-                    ))}
-                  </div>
-                )}
               </div>
             )}
           </div>
+        ) : (
+          <Link
+            className="login-header-button"
+            aria-label="Login / Sign Up"
+            to="/login"
+            state={{ backgroundLocation: location }}
+          >
+            <UserRound />
+            <span>Login / Sign Up</span>
+          </Link>
+        )}
+        <Link
+          to="/cart"
+          className="header-cart-button"
+          aria-label={"View cart, " + cart.totalItems + " items"}
+        >
+          <ShoppingCart />
+          {cart.totalItems > 0 && (
+            <span className="header-cart-count">{cart.totalItems}</span>
+          )}
+        </Link>
+      </div>
+      <nav aria-label="Main navigation">
+        <div className="vb-nav">
+          <div className="vb-dropdown">
+            <button
+              aria-label="All Categories"
+              onClick={() => setMenu(menu === "category" ? "" : "category")}
+              aria-expanded={menu === "category"}
+            >
+              <Menu size={21} />
+              <span>All Categories</span>
+              <ChevronDown size={16} />
+            </button>
+            {menu === "category" && (
+              <div
+                className="vb-menu"
+                onClick={(event) => {
+                  if (event.target.closest("a")) setMenu("");
+                }}
+              >
+                <Link to="/category/all">All products</Link>
+                <Link to="/category/saved?name=Saved%20items">Saved items</Link>
+                {choices.map((c) => (
+                  <Link key={c} to={categoryLink(c)}>
+                    {c}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+          <NavLink to="/home">Home</NavLink>
+          <NavLink to="/category/top-offers?name=Offers">Offers</NavLink>
+          <NavLink to="/orders">My Orders</NavLink>
+          <NavLink to="/contact">Contact Us</NavLink>
         </div>
       </nav>
-    </div>
+    </header>
   );
 }
-
-export default QuickMartHeader;

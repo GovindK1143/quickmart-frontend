@@ -1,3 +1,5 @@
+import { savedIds, savedKey } from "../../saved";
+import { useAuth } from "../../context/useAuth";
 import { useStoreAvailability } from "../../context/useStoreAvailability";
 import { publicProduct } from "../../brand";
 import { useEffect, useMemo, useState } from "react";
@@ -16,6 +18,16 @@ import {
 import "../../styles/category-products.css";
 
 const CATEGORY_KEYWORDS = {
+  "dairy-and-bakery": [
+    "milk",
+    "bread",
+    "curd",
+    "butter",
+    "paneer",
+    "dairy",
+    "bakery",
+    "egg",
+  ],
   "fruits-and-vegetables": [
     "fruit",
     "vegetable",
@@ -171,11 +183,26 @@ function CategoryProducts() {
   const categoryName =
     searchParams.get("name") || categorySlug.replace(/-/g, " ");
 
-  const { selectedStore, selectedStoreId, hasSelectedStore, loading: storesLoading, error: storeError } = useStoreLocation();
+  const {
+    selectedStore,
+    selectedStoreId,
+    hasSelectedStore,
+    loading: storesLoading,
+    error: storeError,
+  } = useStoreLocation();
 
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [searchText, setSearchText] = useState("");
+  const [searchText, setSearchText] = useState(
+    () => searchParams.get("q") || "",
+  );
+  const key = savedKey(useAuth().user);
+  const [saved, setSaved] = useState(() => savedIds(key));
+  useEffect(() => {
+    const refresh = () => setSaved(savedIds(key));
+    window.addEventListener("vb-saved", refresh);
+    return () => window.removeEventListener("vb-saved", refresh);
+  }, [key]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -195,9 +222,9 @@ function CategoryProducts() {
         if (cancelled) return;
 
         setProducts(
-          normalizeList(productResponse).map(publicProduct).filter(
-            (product) => product && product.active !== false,
-          ),
+          normalizeList(productResponse)
+            .map(publicProduct)
+            .filter((product) => product && product.active !== false),
         );
 
         setCategories(Array.isArray(categoryResponse) ? categoryResponse : []);
@@ -225,6 +252,7 @@ function CategoryProducts() {
   const matchingProducts = useMemo(
     () =>
       products.filter((product) => {
+        if (categorySlug === "saved") return saved.has(String(product.id));
         if (categorySlug === "all") return true;
 
         if (categorySlug === "top-offers") {
@@ -233,11 +261,16 @@ function CategoryProducts() {
 
         return productMatches(product, categoryName, categorySlug);
       }),
-    [products, categoryName, categorySlug],
+    [products, categoryName, categorySlug, saved],
   );
 
-  const { stock: availability, failed, retry } = useStoreAvailability(
-    selectedStoreId, matchingProducts.map((product) => product.id),
+  const {
+    stock: availability,
+    failed,
+    retry,
+  } = useStoreAvailability(
+    selectedStoreId,
+    matchingProducts.map((product) => product.id),
   );
 
   const brands = useMemo(
@@ -386,9 +419,7 @@ function CategoryProducts() {
         {!hasSelectedStore ? (
           <div className="qm-category-store-prompt">
             <h2>{storesLoading ? "Loading stores…" : storeError}</h2>
-            <p>
-              Use the delivery selector above to check local stock.
-            </p>
+            <p>Use the delivery selector above to check local stock.</p>
           </div>
         ) : (
           <div
@@ -496,7 +527,16 @@ function CategoryProducts() {
               </div>
 
               {failed && (
-                <p role="alert">Some stock checks failed. <button type="button" className="qm-retry-button" onClick={retry}>Retry</button></p>
+                <p role="alert">
+                  Some stock checks failed.{" "}
+                  <button
+                    type="button"
+                    className="qm-retry-button"
+                    onClick={retry}
+                  >
+                    Retry
+                  </button>
+                </p>
               )}
               {loading ? (
                 <div className="qm-category-state">

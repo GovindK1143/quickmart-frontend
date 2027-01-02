@@ -1,7 +1,9 @@
+import { deliveryCharge } from "../../utils/delivery";
 import { brandLabel } from "../../brand";
 import { ArrowRight, Truck } from "lucide-react";
 
 function CartSummary({ cart, onCheckout, checkoutDisabled }) {
+  const fee = deliveryCharge(cart.totalAmount);
   return (
     <aside className="cart-summary">
       <div className="cart-summary-header">
@@ -51,14 +53,16 @@ function CartSummary({ cart, onCheckout, checkoutDisabled }) {
 
       <div className="cart-summary-row">
         <span>Delivery</span>
-        <strong className="free-delivery">FREE</strong>
+        <strong className={fee ? "" : "free-delivery"}>
+          {fee ? "₹" + fee : "FREE"}
+        </strong>
       </div>
 
       <div className="cart-summary-divider" />
 
       <div className="cart-summary-total">
         <span>Total</span>
-        <strong>₹{cart.totalAmount}</strong>
+        <strong>₹{(Number(cart.totalAmount) + fee).toFixed(2)}</strong>
       </div>
 
       <button

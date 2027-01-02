@@ -4,8 +4,8 @@ export default function BrandLogo() {
       className="vb-logo"
       src="/villagebasket.webp"
       alt="VillageBasket. Your village, your groceries, together."
-      width="2048"
-      height="768"
+      width="1672"
+      height="941"
       fetchPriority="high"
     />
   );

@@ -1,5 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight, Tag } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Zap,
+  LayoutGrid,
+} from "lucide-react";
 import {
   getActiveCategories,
   getAllProducts,
@@ -13,471 +19,6 @@ import QuickMartHeader from "../../components/layout/QuickMartHeader";
 import { useStoreAvailability } from "../../context/useStoreAvailability";
 import { publicProduct } from "../../brand";
 
-const CATEGORY_TERMS = {
-  "fruits & vegetables": ["fruit", "vegetable", "produce", "herb", "coriander"],
-  "fruits and vegetables": [
-    "fruit",
-    "vegetable",
-    "produce",
-    "herb",
-    "coriander",
-  ],
-  "dairy & bakery": [
-    "dairy",
-    "bakery",
-    "milk",
-    "bread",
-    "egg",
-    "cheese",
-    "curd",
-  ],
-  beverages: [
-    "beverage",
-    "drink",
-    "tea",
-    "coffee",
-    "juice",
-    "water",
-    "milk drink",
-  ],
-  "atta, rice & dal": [
-    "atta",
-    "flour",
-    "rice",
-    "dal",
-    "pulse",
-    "grain",
-    "oil",
-    "ghee",
-    "salt",
-    "sugar",
-    "staple",
-  ],
-  "daily staples": [
-    "atta",
-    "flour",
-    "rice",
-    "dal",
-    "pulse",
-    "grain",
-    "oil",
-    "ghee",
-    "salt",
-    "sugar",
-    "staple",
-  ],
-  "snacks & munchies": [
-    "snack",
-    "munch",
-    "chips",
-    "biscuit",
-    "cookie",
-    "chocolate",
-    "noodle",
-    "pasta",
-  ],
-  "snacks store": [
-    "snack",
-    "munch",
-    "chips",
-    "biscuit",
-    "cookie",
-    "chocolate",
-    "noodle",
-    "pasta",
-  ],
-  "beauty & hygiene": [
-    "beauty",
-    "hygiene",
-    "personal care",
-    "skin",
-    "hair",
-    "oral",
-    "shaving",
-    "soap",
-    "shampoo",
-    "perfume",
-  ],
-  household: [
-    "household",
-    "cleaning",
-    "detergent",
-    "disinfectant",
-    "garbage",
-    "freshener",
-    "repellent",
-  ],
-  "cleaning & household": [
-    "household",
-    "cleaning",
-    "detergent",
-    "disinfectant",
-    "garbage",
-    "freshener",
-    "repellent",
-  ],
-};
-
-const PROMO_SHORTCUTS = [
-  {
-    icon: "🥬",
-    title: "Farm Fresh",
-    subtitle: "Fresh picks every day",
-    category: "Fruits & Vegetables",
-    tone: "mint",
-  },
-  {
-    icon: "🌿",
-    title: "Wellness Store",
-    subtitle: "Goodness for your home",
-    category: "Beauty & Hygiene",
-    tone: "purple",
-  },
-  {
-    icon: "🛒",
-    title: "Buy More, Save More",
-    subtitle: "Bigger basket, better value",
-    category: "",
-    tone: "olive",
-  },
-  {
-    icon: "🏷️",
-    title: "Deals of the Week",
-    subtitle: "Fresh deals to explore",
-    category: "",
-    tone: "rose",
-  },
-  {
-    icon: "🥣",
-    title: "Daily Essentials",
-    subtitle: "Stock up on the basics",
-    category: "Atta, Rice & Dal",
-    tone: "cream",
-  },
-  {
-    icon: "🧺",
-    title: "VillageBasket Combos",
-    subtitle: "Handpicked value packs",
-    category: "Snacks & Munchies",
-    tone: "sand",
-  },
-];
-
-const CATEGORY_SHOWCASES = [
-  {
-    title: "Fruits and Vegetables",
-    category: "Fruits & Vegetables",
-    layout: "four",
-    tiles: [
-      {
-        title: "Fresh Vegetables",
-        offer: "MIN 27% OFF",
-        keywords: ["vegetable", "carrot", "potato", "onion"],
-        image:
-          "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=640&q=80",
-        emoji: "🥕",
-      },
-      {
-        title: "Fresh Fruits",
-        offer: "MIN 27% OFF",
-        keywords: ["fruit", "apple", "banana", "mango"],
-        image:
-          "https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=640&q=80",
-        emoji: "🍎",
-      },
-      {
-        title: "Cuts & Exotics",
-        offer: "MIN 27% OFF",
-        keywords: ["exotic", "dragon fruit", "pomegranate", "cut fruit"],
-        image:
-          "https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?auto=format&fit=crop&w=640&q=80",
-        emoji: "🍉",
-      },
-      {
-        title: "Herbs & Seasonings",
-        offer: "MIN 27% OFF",
-        keywords: ["herb", "coriander", "seasoning", "mint"],
-        image:
-          "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=640&q=80",
-        emoji: "🌿",
-      },
-    ],
-  },
-  {
-    title: "Your Daily Staples",
-    category: "Daily Staples",
-    layout: "six",
-    tiles: [
-      {
-        title: "Atta & Flour",
-        offer: "EVERYDAY VALUE",
-        keywords: ["atta", "flour", "wheat"],
-        image:
-          "https://images.unsplash.com/photo-1627485937980-221c88ac04f9?auto=format&fit=crop&w=640&q=80",
-        emoji: "🌾",
-      },
-      {
-        title: "Rice & Rice Products",
-        offer: "EVERYDAY VALUE",
-        keywords: ["rice"],
-        image:
-          "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=640&q=80",
-        emoji: "🍚",
-      },
-      {
-        title: "Dals & Pulses",
-        offer: "EVERYDAY VALUE",
-        keywords: ["dal", "pulse", "lentil"],
-        image:
-          "https://images.unsplash.com/photo-1515543904379-3d757ldf5b11?auto=format&fit=crop&w=640&q=80",
-        emoji: "🫘",
-      },
-      {
-        title: "Cooking Oils & Ghee",
-        offer: "VALUE PICKS",
-        keywords: ["oil", "ghee"],
-        image:
-          "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=640&q=80",
-        emoji: "🫙",
-      },
-      {
-        title: "Dry Fruits",
-        offer: "VALUE PICKS",
-        keywords: ["dry fruit", "almond", "cashew", "nuts"],
-        image:
-          "https://images.unsplash.com/photo-1505576633757-0ac1084af824?auto=format&fit=crop&w=640&q=80",
-        emoji: "🥜",
-      },
-      {
-        title: "Salt, Sugar & Jaggery",
-        offer: "DAILY ESSENTIALS",
-        keywords: ["salt", "sugar", "jaggery"],
-        image:
-          "https://images.unsplash.com/photo-1518110925495-5fe2fda0442b?auto=format&fit=crop&w=640&q=80",
-        emoji: "🧂",
-      },
-    ],
-  },
-  {
-    title: "Beverages",
-    category: "Beverages",
-    layout: "six",
-    tiles: [
-      {
-        title: "Health Drinks",
-        offer: "UP TO 20% OFF",
-        keywords: ["health drink", "malt", "nutrition"],
-        image:
-          "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=640&q=80",
-        emoji: "🥛",
-      },
-      {
-        title: "Tea & Coffee",
-        offer: "UP TO 40% OFF",
-        keywords: ["tea", "coffee"],
-        image:
-          "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=640&q=80",
-        emoji: "☕",
-      },
-      {
-        title: "Flavoured Milk",
-        offer: "UP TO 30% OFF",
-        keywords: ["flavoured milk", "soy milk"],
-        image:
-          "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=640&q=80",
-        emoji: "🥤",
-      },
-      {
-        title: "Juices",
-        offer: "UP TO 30% OFF",
-        keywords: ["juice"],
-        image:
-          "https://images.unsplash.com/photo-1622597467836-f3285f2131b8?auto=format&fit=crop&w=640&q=80",
-        emoji: "🧃",
-      },
-      {
-        title: "Energy Drinks",
-        offer: "UP TO 15% OFF",
-        keywords: ["energy drink"],
-        image:
-          "https://images.unsplash.com/photo-1622543925917-763c34d1a86e?auto=format&fit=crop&w=640&q=80",
-        emoji: "⚡",
-      },
-      {
-        title: "Soft Drinks",
-        offer: "UP TO 15% OFF",
-        keywords: ["soft drink", "soda", "cola"],
-        image:
-          "https://images.unsplash.com/photo-1554866585-cd94860890b7?auto=format&fit=crop&w=640&q=80",
-        emoji: "🥤",
-      },
-    ],
-  },
-  {
-    title: "Snacks Store",
-    category: "Snacks Store",
-    layout: "four",
-    tiles: [
-      {
-        title: "Chai Time Snacks",
-        offer: "UP TO 50% OFF",
-        keywords: ["snack", "biscuit", "namkeen"],
-        image:
-          "https://images.unsplash.com/photo-1621939514649-280e2aa3f096?auto=format&fit=crop&w=640&q=80",
-        emoji: "🍪",
-      },
-      {
-        title: "Morning Starters",
-        offer: "UP TO 50% OFF",
-        keywords: ["breakfast", "cereal", "oats"],
-        image:
-          "https://images.unsplash.com/photo-1517673132405-a56a62b18caf?auto=format&fit=crop&w=640&q=80",
-        emoji: "🥣",
-      },
-      {
-        title: "Pasta, Sauces & More",
-        offer: "UP TO 40% OFF",
-        keywords: ["pasta", "sauce", "noodle"],
-        image:
-          "https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=640&q=80",
-        emoji: "🍝",
-      },
-      {
-        title: "Sweet Cravings",
-        offer: "UP TO 40% OFF",
-        keywords: ["chocolate", "sweet", "candy"],
-        image:
-          "https://images.unsplash.com/photo-1481391319762-47dff72954d9?auto=format&fit=crop&w=640&q=80",
-        emoji: "🍫",
-      },
-    ],
-  },
-  {
-    title: "Cleaning & Household",
-    category: "Household",
-    layout: "four",
-    tiles: [
-      {
-        title: "Cleaners & Disinfectants",
-        offer: "UP TO 40% OFF",
-        keywords: ["cleaner", "disinfectant"],
-        image:
-          "https://images.unsplash.com/photo-1583947215259-38e31be8751f?auto=format&fit=crop&w=640&q=80",
-        emoji: "🧴",
-      },
-      {
-        title: "Detergents & Fabric Care",
-        offer: "UP TO 50% OFF",
-        keywords: ["detergent", "fabric", "laundry"],
-        image:
-          "https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?auto=format&fit=crop&w=640&q=80",
-        emoji: "🧺",
-      },
-      {
-        title: "Disposables & Garbage Bags",
-        offer: "UP TO 25% OFF",
-        keywords: ["disposable", "garbage", "tissue"],
-        image:
-          "https://images.unsplash.com/photo-1605600659873-d808a13e4d9a?auto=format&fit=crop&w=640&q=80",
-        emoji: "🗑️",
-      },
-      {
-        title: "Fresheners & Repellents",
-        offer: "UP TO 40% OFF",
-        keywords: ["freshener", "repellent", "mosquito"],
-        image:
-          "https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=640&q=80",
-        emoji: "🌸",
-      },
-    ],
-  },
-  {
-    title: "Beauty and Hygiene",
-    category: "Beauty & Hygiene",
-    layout: "six",
-    tiles: [
-      {
-        title: "Makeup Essentials",
-        offer: "UP TO 60% OFF",
-        keywords: ["makeup", "cosmetic"],
-        image:
-          "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=640&q=80",
-        emoji: "💄",
-      },
-      {
-        title: "Moisturisers & Serums",
-        offer: "UP TO 50% OFF",
-        keywords: ["moisturiser", "moisturizer", "serum", "skin"],
-        image:
-          "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=640&q=80",
-        emoji: "🧴",
-      },
-      {
-        title: "Perfumes",
-        offer: "UP TO 50% OFF",
-        keywords: ["perfume", "fragrance"],
-        image:
-          "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=640&q=80",
-        emoji: "🌺",
-      },
-      {
-        title: "Shaving Care",
-        offer: "UP TO 50% OFF",
-        keywords: ["shaving", "razor"],
-        image:
-          "https://images.unsplash.com/photo-1621607512214-68297480165e?auto=format&fit=crop&w=640&q=80",
-        emoji: "🪒",
-      },
-      {
-        title: "Hair Care",
-        offer: "MIN 30% OFF",
-        keywords: ["hair", "shampoo", "conditioner"],
-        image:
-          "https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=640&q=80",
-        emoji: "🧴",
-      },
-      {
-        title: "Oral Care",
-        offer: "UP TO 40% OFF",
-        keywords: ["oral", "toothpaste", "toothbrush"],
-        image:
-          "https://images.unsplash.com/photo-1609840114035-3c981b782dfe?auto=format&fit=crop&w=640&q=80",
-        emoji: "🪥",
-      },
-    ],
-  },
-];
-
-const TOP_OFFERS = [
-  {
-    eyebrow: "FRESH PICKS",
-    title: "DEALS OF\nTHE WEEK",
-    caption: "Discover this week’s offers",
-    tone: "red",
-  },
-  {
-    eyebrow: "SMART SAVINGS",
-    title: "BUY MORE,\nSAVE MORE",
-    caption: "More value in every basket",
-    tone: "green",
-  },
-  {
-    eyebrow: "VILLAGEBASKET COMBOS",
-    title: "COMBOS\nYOU’LL LOVE",
-    caption: "Explore value combinations",
-    tone: "orange",
-  },
-  {
-    eyebrow: "EVERYDAY VALUE",
-    title: "THE DAILY\nESSENTIALS",
-    caption: "Great prices for daily needs",
-    tone: "dark",
-  },
-];
-
-const HERO_IMAGE =
-  "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1600&q=90";
-
 function normalizeProducts(response) {
   if (Array.isArray(response)) return response;
 
@@ -490,154 +31,24 @@ function normalizeProducts(response) {
   return possibleLists.find(Array.isArray) ?? null;
 }
 
-function productMatchesCategory(product, selectedCategory) {
-  if (!selectedCategory) return true;
-
-  const category = String(product.category ?? "")
-    .toLowerCase()
-    .trim();
-  const name = String(product.name ?? "").toLowerCase();
-  const selected = selectedCategory.toLowerCase().trim();
-
-  if (category === selected) return true;
-
-  const terms = CATEGORY_TERMS[selected];
-  if (terms) {
-    const searchableText = `${category} ${name}`;
-    return terms.some((term) => searchableText.includes(term));
-  }
-
-  return category.includes(selected) || name.includes(selected);
-}
-
-function CategoryTile({ tile, products, onSelect }) {
-  const matchingProduct = useMemo(() => {
-    const words = tile.keywords.map((word) => word.toLowerCase());
-    return products.find((product) => {
-      if (!product.imageUrl) return false;
-      const searchable =
-        `${product.name ?? ""} ${product.category ?? ""}`.toLowerCase();
-      return words.some((word) => searchable.includes(word));
-    });
-  }, [products, tile.keywords]);
-
-  const [failedImages, setFailedImages] = useState([]);
-
-  const imageCandidates = [matchingProduct?.imageUrl, tile.image].filter(
-    (source, index, sources) => source && sources.indexOf(source) === index,
-  );
-
-  const imageSource =
-    imageCandidates.find((source) => !failedImages.includes(source)) || "";
-
-  const handleImageError = () => {
-    if (!imageSource) return;
-
-    setFailedImages((previous) =>
-      previous.includes(imageSource) ? previous : [...previous, imageSource],
-    );
-  };
-
-  return (
-    <button
-      type="button"
-      className="qm-showcase-card"
-      onClick={() => onSelect(tile.filterCategory)}
-    >
-      <span className="qm-showcase-copy">
-        <span className="qm-showcase-title">{tile.title}</span>
-        <strong className="qm-showcase-offer">{tile.offer}</strong>
-      </span>
-
-      <span className="qm-showcase-image-wrap" aria-hidden="true">
-        {imageSource ? (
-          <img
-            src={imageSource}
-            alt=""
-            loading="lazy"
-            onError={handleImageError}
-          />
-        ) : (
-          <span className="qm-showcase-emoji">{tile.emoji}</span>
-        )}
-      </span>
-    </button>
-  );
-}
-
-function CategoryShowcase({ section, products, onSelect }) {
-  const trackRef = useRef(null);
-
-  const scroll = (direction) => {
-    trackRef.current?.scrollBy({
-      left: direction * Math.max(trackRef.current.clientWidth * 0.75, 260),
-      behavior: "smooth",
-    });
-  };
-
-  return (
-    <section className="qm-showcase-section">
-      <div className="qm-showcase-heading">
-        <h2>{section.title}</h2>
-        <div className="qm-showcase-heading-actions">
-          <button
-            type="button"
-            className="qm-view-all"
-            onClick={() => onSelect(section.category)}
-          >
-            View All
-          </button>
-          <button
-            type="button"
-            className="qm-round-arrow"
-            aria-label={`Previous ${section.title}`}
-            onClick={() => scroll(-1)}
-          >
-            <ChevronLeft size={20} />
-          </button>
-          <button
-            type="button"
-            className="qm-round-arrow next"
-            aria-label={`Next ${section.title}`}
-            onClick={() => scroll(1)}
-          >
-            <ChevronRight size={20} />
-          </button>
-        </div>
-      </div>
-
-      <div className="qm-showcase-scroller" ref={trackRef}>
-        <div
-          className={`qm-showcase-track ${section.layout === "six" ? "six" : "four"}`}
-        >
-          {section.tiles.map((tile) => (
-            <CategoryTile
-              key={tile.title}
-              tile={{ ...tile, filterCategory: tile.title }}
-              products={products}
-              onSelect={onSelect}
-            />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function Home() {
   const [products, setProducts] = useState([]);
   const [featuredProducts, setFeaturedProducts] = useState([]);
   const [backendCategories, setBackendCategories] = useState([]);
   const [searchText, setSearchText] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
+
   const [showAllProducts, setShowAllProducts] = useState(false);
   const [loading, setLoading] = useState(true);
   const [featuredLoading, setFeaturedLoading] = useState(true);
   const [error, setError] = useState("");
   const [loadAttempt, setLoadAttempt] = useState(0);
-  const [heroImageFailed, setHeroImageFailed] = useState(false);
-  const basketRef = useRef(null);
-  const { selectedStore, selectedStoreId, loading: storesLoading, error: storeError } = useStoreLocation();
+  const [slide, setSlide] = useState(0);
+  const {
+    selectedStore,
+    selectedStoreId,
+    loading: storesLoading,
+    error: storeError,
+  } = useStoreLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -753,11 +164,11 @@ function Home() {
         product.brand?.toLowerCase().includes(normalizedSearch) ||
         product.category?.toLowerCase().includes(normalizedSearch);
 
-      return matchesSearch && productMatchesCategory(product, selectedCategory);
+      return matchesSearch;
     });
-  }, [products, searchText, selectedCategory]);
+  }, [products, searchText]);
 
-  const hasActiveFilters = Boolean(selectedCategory || searchText.trim());
+  const hasActiveFilters = Boolean(searchText.trim());
 
   const defaultFeaturedProducts = useMemo(() => {
     // If the featured endpoint fails, fall back only to products explicitly marked featured.
@@ -775,203 +186,179 @@ function Home() {
     : showAllProducts || !defaultFeaturedProducts.length
       ? products
       : defaultFeaturedProducts;
-  const waitingForFeatured = showFeatured && featuredLoading && !defaultFeaturedProducts.length;
+  const waitingForFeatured =
+    showFeatured && featuredLoading && !defaultFeaturedProducts.length;
   const primary = useStoreAvailability(
-    selectedStoreId, waitingForFeatured ? [] : feed.map((product) => product.id),
+    selectedStoreId,
+    waitingForFeatured ? [] : feed.map((product) => product.id),
   );
   // A store may carry groceries but none of the featured products.
-  const soldOut = showFeatured && defaultFeaturedProducts.length > 0 &&
+  const soldOut =
+    showFeatured &&
+    defaultFeaturedProducts.length > 0 &&
     feed.every((product) => primary.stock[product.id]?.availableQuantity < 1);
   const featuredIds = new Set(feed.map((product) => product.id));
-  const alternatives = soldOut ? products.filter((p) => !featuredIds.has(p.id)) : [];
-  const fallback = useStoreAvailability(selectedStoreId, alternatives.map((p) => p.id));
-  const { stock, failed, retry } = alternatives.length ? fallback : primary;
-  const visibleProducts = (alternatives.length ? alternatives : feed).map((product) => ({
-    ...product,
-    ...stock[product.id],
+  const alternatives = soldOut
+    ? products.filter((p) => !featuredIds.has(p.id))
+    : [];
+  const fallback = useStoreAvailability(
     selectedStoreId,
-  }));
+    alternatives.map((p) => p.id),
+  );
+  const { stock, failed, retry } = alternatives.length ? fallback : primary;
+  const visibleProducts = (alternatives.length ? alternatives : feed).map(
+    (product) => ({
+      ...product,
+      ...stock[product.id],
+      selectedStoreId,
+    }),
+  );
 
   // Keep unavailable items discoverable, behind items shoppers can buy here.
-  const unavailable = (item) => item.availabilityFailed || item.availableQuantity < 1;
-  visibleProducts.sort((a, b) => Number(unavailable(a)) - Number(unavailable(b)));
-
-  const handleCategoryClick = (category) => {
-    if (!category) {
-      setSelectedCategory("");
-      setSearchText("");
-      setShowAllProducts(true);
-
-      document.getElementById("smart-basket")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-
-      return;
-    }
-
-    const slug = category
-      .toLowerCase()
-      .trim()
-      .replace(/&/g, "and")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-
-    navigate(`/category/${slug}?name=${encodeURIComponent(category)}`);
-  };
+  const unavailable = (item) =>
+    item.availabilityFailed || item.availableQuantity < 1;
+  visibleProducts.sort(
+    (a, b) => Number(unavailable(a)) - Number(unavailable(b)),
+  );
 
   const clearFilters = () => {
-    setSelectedCategory("");
     setSearchText("");
     setShowAllProducts(false);
   };
-
-  const scrollBasket = (direction) => {
-    basketRef.current?.scrollBy({
-      left: direction * Math.max(basketRef.current.clientWidth * 0.8, 280),
-      behavior: "smooth",
-    });
-  };
-
+  const banners = [
+    [
+      "Freshness",
+      "at Your Doorstep",
+      "Groceries, Essentials & More",
+      "Shop Now",
+      "/category/all",
+    ],
+    [
+      "Everyday",
+      "savings",
+      "Explore this store’s offers",
+      "See Offers",
+      "/category/top-offers?name=Offers",
+    ],
+    [
+      "Fresh picks",
+      "for your family",
+      "Fruits & vegetables",
+      "Shop Fresh",
+      "/category/fruits-and-vegetables?name=Fruits%20%26%20Vegetables",
+    ],
+  ];
+  const [line1, line2, caption, cta, url] = banners[slide];
+  const tiles = [
+    ["🍎", "Fruits & Vegetables", "fruits-and-vegetables"],
+    ["🥛", "Dairy & Bakery", "dairy-and-bakery"],
+    ["🍚", "Daily Staples", "daily-staples"],
+    ["🍿", "Snacks Store", "snacks-store"],
+    ["🧴", "Cleaning & Household", "cleaning-and-household"],
+    ["🧼", "Beauty & Hygiene", "beauty-and-hygiene"],
+    [null, "More Categories", "all"],
+  ];
   return (
-    <div id="top" className="quickmart-home">
+    <div className="vb-shop" id="top">
       <QuickMartHeader
         searchText={searchText}
         onSearchChange={setSearchText}
         categories={categories}
-        selectedCategory={selectedCategory}
-        onCategoryClick={handleCategoryClick}
       />
-
-      <main className="quickmart-main qm-home-main">
-        <section
-          className="qm-promo-shortcuts"
-          aria-label="VillageBasket promotions"
-        >
-          {PROMO_SHORTCUTS.map((promo) => (
+      <main className="vb-main">
+        {!hasActiveFilters && (
+          <>
+            <section
+              aria-label="Shop highlights"
+              className={"vb-banner vb-slide-" + slide}
+            >
+              <button
+                type="button"
+                aria-label="Previous banner"
+                onClick={() =>
+                  setSlide((slide + banners.length - 1) % banners.length)
+                }
+              >
+                <ChevronLeft />
+              </button>
+              <div aria-live="polite">
+                <h1>
+                  {line1}
+                  <br />
+                  {line2}
+                </h1>
+                <p>{caption}</p>
+                <button onClick={() => navigate(url)}>
+                  {cta}
+                  <ArrowRight size={18} />
+                </button>
+              </div>
+              <button
+                type="button"
+                aria-label="Next banner"
+                onClick={() => setSlide((slide + 1) % banners.length)}
+              >
+                <ChevronRight />
+              </button>
+            </section>
+            <nav className="vb-tiles" aria-label="Shop by category">
+              {tiles.map(([emoji, label, slug]) => (
+                <button
+                  key={slug}
+                  onClick={() =>
+                    navigate(
+                      "/category/" +
+                        slug +
+                        (slug === "all"
+                          ? ""
+                          : "?name=" + encodeURIComponent(label)),
+                    )
+                  }
+                >
+                  <span aria-hidden="true">{emoji || <LayoutGrid />}</span>
+                  {label}
+                </button>
+              ))}
+            </nav>
+          </>
+        )}
+        <section id="smart-basket">
+          <div className="vb-section-title">
+            <h2>
+              <Zap fill="currentColor" />
+              {hasActiveFilters
+                ? "Search results"
+                : showAllProducts
+                  ? "All Products"
+                  : "Best Deals for You"}
+            </h2>
             <button
-              type="button"
-              key={promo.title}
-              className={`qm-promo-shortcut ${promo.tone}`}
               onClick={() =>
-                promo.category
-                  ? handleCategoryClick(promo.category)
-                  : document
-                      .getElementById("top-offers")
-                      ?.scrollIntoView({ behavior: "smooth" })
+                hasActiveFilters
+                  ? clearFilters()
+                  : setShowAllProducts(!showAllProducts)
               }
             >
-              <span className="qm-promo-icon" aria-hidden="true">
-                {promo.icon}
-              </span>
-              <span className="qm-promo-text">
-                <strong>{promo.title}</strong>
-                <small>{promo.subtitle}</small>
-              </span>
-              <ArrowRight size={17} className="qm-promo-arrow" />
+              {hasActiveFilters
+                ? "Clear search"
+                : showAllProducts
+                  ? "Featured"
+                  : "View All"}
+              <ArrowRight size={18} />
             </button>
-          ))}
-        </section>
-
-        <section
-          className="qm-home-hero"
-          aria-label="Fresh groceries promotion"
-        >
-          <div className="qm-home-hero-content">
-            <p className="qm-home-hero-eyebrow">VILLAGEBASKET</p>
-            <h1>
-              Fresh groceries
-              <br />
-              at your doorstep
-            </h1>
-            <p className="qm-home-hero-description">
-              Your village, your groceries, together.
-            </p>
-            <a
-              href="#smart-basket"
-              className="qm-home-shop-button"
-              onClick={() => {
-                setSelectedCategory("");
-                setSearchText("");
-                setShowAllProducts(false);
-              }}
-            >
-              Shop Now <ChevronRight size={18} />
-            </a>
           </div>
-          <div className="qm-home-hero-art" aria-hidden="true">
-            {!heroImageFailed && (
-              <img
-                src={HERO_IMAGE}
-                alt=""
-                onError={() => setHeroImageFailed(true)}
-              />
-            )}
-          </div>
-          <span className="qm-home-hero-leaf leaf-one" aria-hidden="true">
-            ✦
-          </span>
-          <span className="qm-home-hero-leaf leaf-two" aria-hidden="true">
-            ✦
-          </span>
-        </section>
-
-        <section
-          id="smart-basket"
-          className="products-section qm-smart-basket-section"
-        >
-          <div className="products-heading qm-smart-basket-heading">
-            <div>
-              <p className="section-eyebrow">FRESH & QUALITY</p>
-              <h2>{showAllProducts ? "All Products" : "Products for You"}</h2>
-              <p className="qm-section-caption">
-                {selectedStore ? `Stock at ${selectedStore.storeName}` : "Your everyday favourites, delivered fresh."}
-              </p>
-            </div>
-            <div className="products-heading-actions qm-basket-actions">
-              <button
-                type="button"
-                className="view-all-button"
-                onClick={() => {
-                  setSelectedCategory("");
-                  setSearchText("");
-                  setShowAllProducts((current) => !current);
-                }}
-              >
-                {showAllProducts ? "Featured Picks" : "View All"}
-              </button>
-              <button
-                type="button"
-                className="carousel-button"
-                aria-label="Previous products"
-                onClick={() => scrollBasket(-1)}
-              >
-                <ChevronLeft size={22} />
-              </button>
-              <button
-                type="button"
-                className="carousel-button"
-                aria-label="Next products"
-                onClick={() => scrollBasket(1)}
-              >
-                <ChevronRight size={22} />
-              </button>
-            </div>
-          </div>
-
-          {selectedCategory && (
-            <div className="active-filter">
-              Showing <strong>{selectedCategory}</strong>
-              <button type="button" onClick={() => setSelectedCategory("")}>
-                Clear
-              </button>
-            </div>
+          {selectedStore && (
+            <p className="vb-stock-note">Stock at {selectedStore.storeName}</p>
           )}
-
           {failed && (
-            <p role="alert">Some stock checks failed. <button type="button" className="qm-retry-button" onClick={retry}>Retry</button></p>
+            <p role="alert">
+              Some stock checks failed.{" "}
+              <button type="button" className="qm-retry-button" onClick={retry}>
+                Retry
+              </button>
+            </p>
           )}
-          <div className="qm-smart-basket-panel">
+          <div className="vb-catalog">
             {(loading && !(showFeatured && featuredProducts.length)) ||
             (storesLoading && !selectedStoreId) ||
             waitingForFeatured ? (
@@ -996,9 +383,11 @@ function Home() {
                 </button>
               </div>
             ) : storeError ? (
-              <p className="catalogue-message">{storeError} Retry in the store selector above.</p>
+              <p className="catalogue-message">
+                {storeError} Retry in the store selector above.
+              </p>
             ) : visibleProducts.length > 0 ? (
-              <div className="qm-smart-basket-scroller" ref={basketRef}>
+              <div className="vb-products">
                 <ProductGrid products={visibleProducts} />
               </div>
             ) : (
@@ -1016,56 +405,24 @@ function Home() {
             )}
           </div>
         </section>
-
-        <section id="top-offers" className="qm-top-offers-section">
-          <div className="qm-simple-section-heading">
-            <div>
-              <p className="section-eyebrow">GOOD THINGS, GREAT PRICES</p>
-              <h2>Top Offers</h2>
-            </div>
-          </div>
-          <div className="qm-top-offers-grid">
-            {TOP_OFFERS.map((offer) => (
-              <button
-                type="button"
-                key={offer.title}
-                className={`qm-top-offer-card ${offer.tone}`}
-                onClick={() => handleCategoryClick("")}
-              >
-                <span className="qm-offer-eyebrow">
-                  <Tag size={14} /> {offer.eyebrow}
-                </span>
-                <strong>
-                  {offer.title.split("\n").map((line, index) => (
-                    <span key={`${line}-${index}`}>{line}</span>
-                  ))}
-                </strong>
-                <span className="qm-offer-caption">
-                  {offer.caption} <ArrowRight size={15} />
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {CATEGORY_SHOWCASES.map((section) => (
-          <CategoryShowcase
-            key={section.title}
-            section={section}
-            products={products}
-            onSelect={handleCategoryClick}
-          />
-        ))}
       </main>
-
-      <footer className="quickmart-footer qm-home-footer">
-        <a href="#top" className="vb-footer-brand" aria-label="VillageBasket home, back to top">
+      <footer className="vb-footer">
+        <a href="#top">
           <BrandLogo />
         </a>
-        <span>© {new Date().getFullYear()} VillageBasket. All rights reserved.</span>
+        <a href="/contact">Contact Us</a>
+        <a href="/orders">My Orders</a>
+        <a href="/category/saved?name=Saved%20items">Saved items</a>
+        <a
+          href={
+            import.meta.env.VITE_EMPLOYEE_PORTAL_URL ||
+            "http://localhost:5174/portal"
+          }
+        >
+          Employee portal
+        </a>
       </footer>
     </div>
   );
 }
-
 export default Home;

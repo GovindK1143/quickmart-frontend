@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { login as loginApi, getCurrentUser } from "../services/authService";
+import {
+  login as loginApi,
+  getCurrentUser,
+  verifyOtp,
+} from "../services/authService";
 import { storage } from "../utils/storage";
 import { AuthContext } from "./authContextValue";
 
@@ -22,8 +26,11 @@ export function AuthProvider({ children }) {
 
         const storedUser = storage.getUser();
 
-        if (session.role === "CUSTOMER" && storedUser?.role === "CUSTOMER" &&
-            session.username?.toLowerCase() === storedUser.email?.toLowerCase()) {
+        if (
+          session.role === "CUSTOMER" &&
+          storedUser?.role === "CUSTOMER" &&
+          session.username?.toLowerCase() === storedUser.email?.toLowerCase()
+        ) {
           setUser(storedUser);
         } else {
           storage.clear();
@@ -40,9 +47,7 @@ export function AuthProvider({ children }) {
     initializeAuth();
   }, []);
 
-  const login = async (username, password) => {
-    const loginResponse = await loginApi(username, password);
-
+  const startSession = (loginResponse) => {
     if (loginResponse.role !== "CUSTOMER" || !loginResponse.token) {
       storage.clear();
       throw new Error("Use a customer account to shop.");
@@ -91,7 +96,9 @@ export function AuthProvider({ children }) {
     loading,
     logoutInProgress,
     isAuthenticated: Boolean(user && storage.getToken()),
-    login,
+    login: async (name, password) =>
+      startSession(await loginApi(name, password)),
+    loginOtp: async (mobile, otp) => startSession(await verifyOtp(mobile, otp)),
     logout,
     updateUser,
   };

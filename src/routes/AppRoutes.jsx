@@ -1,9 +1,5 @@
-import {
-  Route,
-  Routes,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import Contact from "../pages/customer/Contact";
+import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
@@ -18,6 +14,14 @@ import { useAuth } from "../context/useAuth";
 import CategoryProducts from "../pages/customer/CategoryProducts";
 import OrderDetails from "../pages/customer/OrderDetails";
 
+function CategoryRoute() {
+  const { pathname, search } = useLocation();
+  const { user } = useAuth();
+  return (
+    <CategoryProducts key={JSON.stringify([pathname, search, user?.userId])} />
+  );
+}
+
 function NotFound() {
   return (
     <div className="page-placeholder">
@@ -28,8 +32,11 @@ function NotFound() {
 }
 
 function StaffPortal() {
-  const url = import.meta.env.VITE_EMPLOYEE_PORTAL_URL || "http://localhost:5174/login";
-  useEffect(() => { window.location.replace(url); }, [url]);
+  const url =
+    import.meta.env.VITE_EMPLOYEE_PORTAL_URL || "http://localhost:5174/login";
+  useEffect(() => {
+    window.location.replace(url);
+  }, [url]);
   return <a href={url}>Open employee sign-in</a>;
 }
 
@@ -74,6 +81,7 @@ function AppRoutes() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/cart" element={<Cart />} />
+        <Route path="/contact" element={<Contact />} />
 
         <Route element={<ProtectedRoute allowedRoles={["CUSTOMER"]} />}>
           <Route path="/profile" element={<Profile />} />
@@ -85,7 +93,7 @@ function AppRoutes() {
 
         <Route path="/admin/*" element={<StaffPortal />} />
         <Route path="*" element={<NotFound />} />
-        <Route path="/category/:categorySlug" element={<CategoryProducts />} />
+        <Route path="/category/:categorySlug" element={<CategoryRoute />} />
       </Routes>
 
       {/* Existing login/register modal routing */}

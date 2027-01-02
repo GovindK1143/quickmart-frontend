@@ -1,200 +1,241 @@
 import AuthBrand from "./AuthBrand";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LockKeyhole, Mail, X } from "lucide-react";
+import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+  Smartphone,
+  UsersRound,
+  X,
+} from "lucide-react";
 import { useAuth } from "../../context/useAuth";
+import { sendOtp } from "../../services/authService";
 import "../../styles/login.css";
 
 function Login({ isModal = false, onClose }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuth();
-
-  const [formData, setFormData] = useState({
-    username: "",
-    password: "",
-  });
-
+  const { login, loginOtp } = useAuth();
+  const [name, setName] = useState(
+    () => localStorage.getItem("vb_login_id") || "",
+  );
+  const [remember, setRemember] = useState(Boolean(name));
+  const [secret, setSecret] = useState("");
+  const [visible, setVisible] = useState(false);
+  const [otp, setOtp] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
   useEffect(() => {
-    if (!isModal) return undefined;
-
-    const previousOverflow = document.body.style.overflow;
-
+    if (!isModal) return;
+    const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        onClose?.();
-      }
+    const escape = (e) => {
+      if (e.key === "Escape") onClose?.();
     };
-
-    window.addEventListener("keydown", handleKeyDown);
-
+    window.addEventListener("keydown", escape);
     return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", escape);
     };
   }, [isModal, onClose]);
-
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-
-    setFormData((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
-  };
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+  function switchMode() {
+    setOtp(!otp);
+    setSecret("");
+    setVisible(false);
+    setSent(false);
     setError("");
-
-    if (!formData.username.trim() || !formData.password) {
-      setError("Please enter username and password.");
-      return;
-    }
-
+    if (!otp && !/^\d+$/.test(name)) setName("");
+  }
+  async function submit(event) {
+    event.preventDefault();
+    if (busy) return;
+    const id = name.trim();
+    setError("");
+    setBusy(true);
     try {
-      setLoading(true);
-
-      await login(
-        formData.username.trim(),
-        formData.password,
+      if (otp && !sent) {
+        await sendOtp(id);
+        setSent(true);
+        return;
+      }
+      if (otp) await loginOtp(id, secret.trim());
+      else await login(id, secret);
+      if (remember) localStorage.setItem("vb_login_id", id);
+      else localStorage.removeItem("vb_login_id");
+      const dest = location.state?.from;
+      navigate(
+        dest?.pathname
+          ? { pathname: dest.pathname, search: dest.search, hash: dest.hash }
+          : "/home",
+        { replace: true },
       );
-
-      const destination = location.state?.from?.pathname || "/home";
-
-      navigate(destination, { replace: true });
-    } catch (requestError) {
-      const message =
-        requestError.response?.data?.message ||
-        "Invalid username or password. Please try again.";
-
-      setError(message);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          (otp
+            ? "Check your mobile number or code and try again."
+            : "Check your email or mobile number and password."),
+      );
     } finally {
-      setLoading(false);
+      setBusy(false);
     }
-  };
-
-  const loginCard = (
-    <div className="login-background-card">
+  }
+  const card = (
+    <main className="login-background-card">
       <AuthBrand />
-
-      <div className="login-card">
-        <div className="login-header">
-          <p className="login-small-title">CUSTOMER LOGIN</p>
-          <h2 id="login-title">Sign in to VillageBasket</h2>
-          <p>Continue shopping from where you left off.</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="login-form">
-          <div className="form-group">
-            <label htmlFor="username">Email or Mobile</label>
-
-            <div className="login-input-wrapper">
-              <Mail size={19} />
-
-              <input
-                id="username"
-                name="username"
-                type="text"
-                value={formData.username}
-                onChange={handleChange}
-                placeholder="Enter email or mobile"
-                autoComplete="username"
-              />
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-
-            <div className="login-input-wrapper">
-              <LockKeyhole size={19} />
-
+      <section className="vb-access">
+        <h1 id="login-title">
+          <UsersRound fill="currentColor" />
+          Customer Login
+        </h1>
+        <p>
+          {otp
+            ? sent
+              ? "Enter the code for " + name
+              : "Use your registered mobile number."
+            : "Welcome back! Please login to continue."}
+        </p>
+        <form onSubmit={submit}>
+          <label className="vb-credential">
+            {otp ? <Smartphone /> : <Mail />}
+            <input
+              name="username"
+              id="username"
+              aria-label={
+                otp ? "Mobile number" : "Email address or mobile number"
+              }
+              type={otp ? "tel" : "text"}
+              autoComplete="username"
+              placeholder={
+                otp ? "Mobile number" : "Email Address or Mobile Number"
+              }
+              readOnly={sent}
+              pattern={otp ? "[6-9][0-9]{9}" : undefined}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+          </label>
+          {(!otp || sent) && (
+            <label className="vb-credential">
+              <LockKeyhole />
               <input
                 id="password"
                 name="password"
-                type="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="Enter password"
-                autoComplete="current-password"
+                aria-label={otp ? "One-time code" : "Password"}
+                type={visible || otp ? "text" : "password"}
+                inputMode={otp ? "numeric" : undefined}
+                autoComplete={otp ? "one-time-code" : "current-password"}
+                value={secret}
+                onChange={(e) => setSecret(e.target.value)}
+                placeholder={otp ? "One-time code" : "Password"}
+                required
               />
-            </div>
-          </div>
-
-          {error && (
-            <div className="login-error" role="alert">
-              {error}
-            </div>
+              {!otp && (
+                <button
+                  type="button"
+                  aria-label={visible ? "Hide password" : "Show password"}
+                  onClick={() => setVisible(!visible)}
+                >
+                  {visible ? <Eye /> : <EyeOff />}
+                </button>
+              )}
+            </label>
           )}
-
-          <button
-            type="submit"
-            className="login-submit-button"
-            disabled={loading}
-          >
-            {loading ? "Signing in..." : "Sign In"}
+          {otp && sent && (
+            <p role="status">
+              In development, find the code in the authentication service
+              console.{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  setSent(false);
+                  setSecret("");
+                }}
+              >
+                Change number or resend
+              </button>
+            </p>
+          )}
+          <div className="vb-login-options">
+            <label>
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+              />
+              Remember my ID
+            </label>
+            {!otp && (
+              <button
+                disabled={busy}
+                type="button"
+                onClick={switchMode}
+                title="Sign in with a mobile code"
+              >
+                Forgot Password?
+              </button>
+            )}
+          </div>
+          {error && <p role="alert">{error}</p>}
+          <button className="login-submit-button" disabled={busy}>
+            {busy
+              ? "Please wait…"
+              : otp
+                ? sent
+                  ? "Verify & Login"
+                  : "Send OTP"
+                : "Login"}
+            <ArrowRight />
           </button>
         </form>
-
-        <div className="login-footer">
-          <span>Don't have an account?</span>
-
+        <div className="vb-or">OR</div>
+        <button disabled={busy} className="vb-other-login" onClick={switchMode}>
+          {otp ? <LockKeyhole /> : <Smartphone />} Login with{" "}
+          {otp ? "Password" : "OTP"}
+        </button>
+        <p className="vb-register-link">
+          Don’t have an account?{" "}
           <Link
+            className="register-link-button"
             to="/register"
-            className="register-link register-link-button"
             state={location.state}
           >
-            Create an account
+            Register Now
           </Link>
-        </div>
-      </div>
-    </div>
+        </p>
+      </section>
+    </main>
   );
-
-  if (isModal) {
-    return (
+  return isModal ? (
+    <div
+      className="login-modal-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div
-        className="login-modal-backdrop"
-        onMouseDown={(event) => {
-          if (event.target === event.currentTarget) {
-            onClose?.();
-          }
-        }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="login-title"
+        className="login-modal-dialog"
       >
-        <div
-          className="login-modal-dialog"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="login-title"
+        <button
+          className="login-modal-close"
+          aria-label="Close login"
+          onClick={onClose}
         >
-          <button
-            type="button"
-            className="login-modal-close"
-            onClick={onClose}
-            aria-label="Close login window"
-            title="Close"
-          >
-            <X size={23} />
-          </button>
-
-          <div className="login-modal-content">{loginCard}</div>
-        </div>
+          <X />
+        </button>
+        {card}
       </div>
-    );
-  }
-
-  // Preserve the normal full-page login for direct /login visits.
-  return (
-    <div className="qm-page">
-      <main className="login-page">{loginCard}</main>
     </div>
+  ) : (
+    card
   );
 }
-
 export default Login;

@@ -136,14 +136,9 @@ function Register({ isModal = false, onClose }) {
   const registrationContent = (
     <main className="register-page">
       <div className="register-card">
-        <AuthBrand />
+        <AuthBrand register />
 
         <section className="register-form-panel">
-          <Link to="/home" className="register-back-link">
-            <ArrowLeft size={17} />
-            Back to home
-          </Link>
-
           {createdUser ? (
             <div className="register-success" role="status">
               <div className="register-success-icon">
@@ -179,10 +174,6 @@ function Register({ isModal = false, onClose }) {
           ) : (
             <>
               <div className="register-heading">
-                <p className="register-eyebrow">
-                  CUSTOMER REGISTRATION
-                </p>
-
                 <h2 id="register-title">Create your account</h2>
 
                 <p>Join us for a fresher, easier way to shop.</p>
@@ -450,11 +441,7 @@ function Register({ isModal = false, onClose }) {
   }
 
   // Direct /register visits continue to show the full registration page.
-  return (
-    <div className="qm-page">
-      {registrationContent}
-    </div>
-  );
+  return <div className="qm-page">{registrationContent}</div>;
 }
 
 export default Register;

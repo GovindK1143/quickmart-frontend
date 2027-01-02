@@ -29,3 +29,7 @@ export const changePassword = async ({ currentPassword, newPassword }) => {
 
   return response.data;
 };
+
+export const sendOtp = (mobile) => apiClient.post("/auth/send-otp", { mobile });
+export const verifyOtp = async (mobile, otp) =>
+  (await apiClient.post("/auth/verify-otp", { mobile, otp })).data;

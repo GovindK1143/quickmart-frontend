@@ -444,7 +444,7 @@ function OrderDetails() {
           <header className="qm-order-details-header">
             <div>
               <p className="qm-order-eyebrow">VILLAGEBASKET ACCOUNT</p>
-              <h1>Order Details</h1>
+              <h1>Track Your Order</h1>
               <p>
                 Order #{order.orderId} · {formatDate(order.orderDate)}
               </p>
@@ -597,7 +597,8 @@ function OrderDetails() {
 
                       <div className="qm-order-detail-product-info">
                         <strong>
-                          {brandLabel(item.productName) || `Product #${item.productId}`}
+                          {brandLabel(item.productName) ||
+                            `Product #${item.productId}`}
                         </strong>
                         <span>
                           {item.unitSnapshot || "Item"} · Qty {item.quantity}
@@ -660,7 +661,8 @@ function OrderDetails() {
                   <div className="qm-order-store-info">
                     <Store size={18} />
                     <span>
-                      Fulfilled by <strong>{brandLabel(order.storeNameSnapshot)}</strong>
+                      Fulfilled by{" "}
+                      <strong>{brandLabel(order.storeNameSnapshot)}</strong>
                     </span>
                   </div>
                 )}

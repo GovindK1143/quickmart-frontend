@@ -1,3 +1,4 @@
+import { deliveryCharge, DELIVERY_THRESHOLD } from "../../utils/delivery";
 import { brandLabel } from "../../brand";
 import { useCartAvailability } from "../../context/useStoreAvailability";
 import { useEffect, useState } from "react";
@@ -54,12 +55,17 @@ function Checkout() {
     loading: storesLoading,
   } = useStoreLocation();
 
-  const { message: stockMessage, failed, retry } = useCartAvailability(selectedStoreId, cart.items);
+  const {
+    message: stockMessage,
+    failed,
+    retry,
+  } = useCartAvailability(selectedStoreId, cart.items);
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [addressesLoading, setAddressesLoading] = useState(true);
   const [addressLoadError, setAddressLoadError] = useState("");
   const [addressRetry, setAddressRetry] = useState(0);
   const [selectedAddressId, setSelectedAddressId] = useState("");
+  const [section, setSection] = useState("payment");
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("UPI");
 
   const [placingOrder, setPlacingOrder] = useState(false);
@@ -80,17 +86,15 @@ function Checkout() {
     (address) => String(address.id) === selectedAddressId,
   );
 
+  const step = selectedAddress ? section : "address";
   const [checkoutProducts, setCheckoutProducts] = useState([]);
   const [gstLoading, setGstLoading] = useState(false);
-
-  const DELIVERY_THRESHOLD = 500;
-  const DELIVERY_FEE = 30;
 
   // Cart product subtotal (GST-inclusive).
   const productSubtotal = Number(cart.totalAmount || 0);
 
   // Delivery fee: ₹30 below ₹500; otherwise free.
-  const deliveryFee = productSubtotal < DELIVERY_THRESHOLD ? DELIVERY_FEE : 0;
+  const deliveryFee = deliveryCharge(productSubtotal);
 
   const checkoutTotal = productSubtotal + deliveryFee;
 
@@ -234,7 +238,13 @@ function Checkout() {
   }, [addressRetry]);
 
   const handlePlaceOrder = async () => {
-    if (placingOrder || syncFailed || stockMessage || !cart.items?.length || paymentPending) {
+    if (
+      placingOrder ||
+      syncFailed ||
+      stockMessage ||
+      !cart.items?.length ||
+      paymentPending
+    ) {
       return;
     }
 
@@ -324,11 +334,21 @@ function Checkout() {
         </div>
 
         {stockMessage && !paymentPending && paymentStatus !== "SUCCESS" && (
-          <p role="status">{stockMessage} {failed && <button type="button" onClick={retry}>Retry</button>}</p>
+          <p role="status">
+            {stockMessage}{" "}
+            {failed && (
+              <button type="button" onClick={retry}>
+                Retry
+              </button>
+            )}
+          </p>
         )}
         {syncFailed ? (
           <div className="cart-error" role="alert">
-            {error} <button type="button" onClick={retrySync}>Retry cart sync</button>
+            {error}{" "}
+            <button type="button" onClick={retrySync}>
+              Retry cart sync
+            </button>
           </div>
         ) : orderResult && paymentStatus === "SUCCESS" ? (
           <div className="cart-empty" role="status">
@@ -375,6 +395,28 @@ function Checkout() {
           </div>
         ) : (
           <div className="checkout-layout">
+            <nav className="vb-steps" aria-label="Checkout sections">
+              {["Address", "Payment", "Review"].map((label, index) => {
+                const name = label.toLowerCase();
+                const active = step === name;
+                const done =
+                  !active &&
+                  ((index === 0 && selectedAddress) ||
+                    (index === 1 && step === "review"));
+                return (
+                  <a
+                    key={name}
+                    href={"#vb-checkout-" + name}
+                    className={active ? "current" : done ? "done" : ""}
+                    aria-current={active ? "step" : undefined}
+                    onClick={() => setSection(name)}
+                  >
+                    <span>{done ? "✓" : index + 1}</span>
+                    {label}
+                  </a>
+                );
+              })}
+            </nav>
             <section className="checkout-main-card">
               <div className="checkout-card-heading">
                 <div>
@@ -391,7 +433,10 @@ function Checkout() {
                 {cart.items.map((item) => (
                   <div key={item.productId} className="checkout-item">
                     <div className="checkout-item-image">
-                      <img src={item.imageUrl} alt={brandLabel(item.productName)} />
+                      <img
+                        src={item.imageUrl}
+                        alt={brandLabel(item.productName)}
+                      />
                     </div>
 
                     <div className="checkout-item-details">
@@ -411,6 +456,7 @@ function Checkout() {
 
               <section
                 className="checkout-delivery-card"
+                id="vb-checkout-address"
                 aria-labelledby="delivery-address-heading"
               >
                 <div className="checkout-delivery-heading">
@@ -477,9 +523,10 @@ function Checkout() {
                             value={address.id}
                             checked={selected}
                             disabled={placingOrder || paymentPending}
-                            onChange={(event) =>
-                              setSelectedAddressId(event.target.value)
-                            }
+                            onChange={(event) => {
+                              setSelectedAddressId(event.target.value);
+                              setSection("payment");
+                            }}
                           />
 
                           <span className="checkout-address-option-content">
@@ -518,7 +565,10 @@ function Checkout() {
                 )}
               </section>
 
-              <section className="checkout-payment-card">
+              <section
+                className="checkout-payment-card"
+                id="vb-checkout-payment"
+              >
                 <div className="checkout-payment-heading">
                   <p className="section-eyebrow">PAYMENT</p>
                   <h2>Select Payment Method</h2>
@@ -564,7 +614,10 @@ function Checkout() {
                         value={id}
                         checked={selectedPaymentMethod === id}
                         disabled={placingOrder || paymentPending}
-                        onChange={() => setSelectedPaymentMethod(id)}
+                        onChange={() => {
+                          setSelectedPaymentMethod(id);
+                          setSection("review");
+                        }}
                       />
 
                       <Icon size={22} />
@@ -596,7 +649,9 @@ function Checkout() {
                   <Truck size={21} />
                   <span>
                     <strong>Fast Delivery</strong>
-                    <small>Delivery in 10 mins</small>
+                    <small>
+                      {selectedStore?.storeName || "Your selected store"}
+                    </small>
                   </span>
                 </div>
 
@@ -610,7 +665,7 @@ function Checkout() {
               </div>
             </section>
 
-            <aside className="checkout-summary-card">
+            <aside className="checkout-summary-card" id="vb-checkout-review">
               <div className="checkout-summary-heading">
                 <h2>Order Summary</h2>
               </div>
